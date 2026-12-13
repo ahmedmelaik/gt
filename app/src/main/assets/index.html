@@ -55,6 +55,17 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-rad
 .si{background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:10px;font-size:14px;text-align:start;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
 .si b{color:var(--mute);font-weight:400}.si span{direction:ltr;text-align:left;font-family:"IBM Plex Mono",monospace}
 .si .bad{color:#d33;font-weight:600}
+.sh{font-size:13px;color:var(--mute);text-align:start;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips button{min-height:36px;font-size:13px;padding:4px 10px;direction:ltr;background:var(--card)}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#000}
+#alts{text-align:start;margin-top:10px}
+#alts h3{font-size:15px;margin:0 0 6px}
+#alts ul{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+#alts li{padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px;direction:ltr;text-align:left}
+#alts li:last-child{border:0}
+#alts li small{color:var(--mute);display:block}
+#alts li.me{background:color-mix(in srgb,var(--acc) 25%,transparent)}
 .lk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .lk a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 8px;border-radius:10px;background:var(--brand);color:#fff;text-decoration:none;font-size:14px;line-height:1.3}
 .lk a.off{background:var(--line);color:var(--mute);pointer-events:none}
@@ -64,7 +75,9 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-rad
 <dialog id="dlg"><div class="n" id="dn"></div><div id="si" class="si" hidden></div>
 <label id="newl" hidden>الدوا ده مش في القايمة. اكتب اسمه عشان يتضاف<input id="dnew" dir="ltr" placeholder="اسم الدوا"></label><div id="qr"></div><div class="g" id="dg"></div>
 <label>الوصف (العبوة، عدد الحبات…)<input id="dd" placeholder="مثال: 30 قرص، شريط"></label>
-<label>المادة الفعالة (انسخها من صفحة الهيئة)<input id="da" placeholder="مثال: INSULIN HUMAN" dir="ltr"></label>
+<label>المادة الفعالة (اكتب أو اختار من الاقتراحات)<input id="da" placeholder="مثال: INSULIN HUMAN" dir="ltr" autocomplete="off"></label>
+<div id="sugh" class="sh"></div><div id="sug" class="chips"></div>
+<div id="alts"></div>
 <div class="lk" id="lk"></div>
 <div class="btns"><button id="dcopy">نسخ الرقم</button><button id="dclose" class="ok">تم</button></div></dialog>
 <main class="w">
@@ -137,7 +150,7 @@ da.addEventListener('input',links);
 function openQR(g,scan){cur=g;const r=D.find(x=>x[0]===g);
  const si=document.getElementById('si'),nl=document.getElementById('newl');si.hidden=!scan;nl.hidden=!!r;document.getElementById('dnew').value='';
  if(scan)si.innerHTML=scanInfo(scan);
- document.getElementById('dn').textContent=r?r[1]:'';document.getElementById('dg').textContent=g;dd.value=N[g]||'';curName=r?r[1]:'';da.value=A[g]||'';links();
+ document.getElementById('dn').textContent=r?r[1]:'';document.getElementById('dg').textContent=g;dd.value=N[g]||'';curName=r?r[1]:'';da.value=A[g]||'';links();if(typeof sug==='function')sug();
  const box=document.getElementById('qr');box.textContent='';
  try{new QRCode(box,{text:g,width:480,height:480,correctLevel:QRCode.CorrectLevel.M})}catch(e){box.textContent='تعذر تحميل مولد QR'}
  dlg.showModal()}
@@ -150,6 +163,33 @@ document.getElementById('dclose').addEventListener('click',()=>dlg.close());
 dlg.addEventListener('close',saveNote);
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 document.getElementById('dcopy').addEventListener('click',async e=>{const b=e.target;try{await navigator.clipboard.writeText(cur);b.textContent='اتنسخ ✓'}catch(err){b.textContent=cur}setTimeout(()=>b.textContent='نسخ الرقم',1500)});
+let S=[],SCI=[];
+fetch('sfda.json').then(r=>r.ok?r.json():[]).then(d=>{S=d||[];SCI=[...new Set(S.map(r=>r[0]))];if(dlg.open)sug()}).catch(()=>{});
+function sug(){
+ const box=document.getElementById('sug'),hd=document.getElementById('sugh');
+ if(!S.length){hd.textContent='';box.innerHTML='';alts();return}
+ const v=da.value.trim().toUpperCase(),words=v.split(/\s+/).filter(Boolean);let list=[],title='';
+ const b=brand(curName).toUpperCase();
+ const fromName=[...new Set(S.filter(r=>r[1].toUpperCase().startsWith(b)).map(r=>r[0]))];
+ if(!v){list=fromName.slice(0,8);title=list.length?'مقترح من اسم الدوا عند الهيئة:':'اكتب جزء من المادة الفعالة عشان تظهر الاقتراحات'}
+ else{list=SCI.filter(s=>words.every(w=>s.toUpperCase().includes(w)));
+  list.sort((a,c)=>(fromName.includes(c)-fromName.includes(a))||(a.length-c.length));
+  title=list.length?(list.length>10?'أول 10 من '+list.length+':':'اختار:'):'مفيش مادة بالاسم ده في قايمة الهيئة';list=list.slice(0,10)}
+ hd.textContent=title;
+ box.innerHTML=list.map(s=>`<button type="button" class="${s.toUpperCase()===v?'on':''}" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+ alts();
+}
+function alts(){
+ const el=document.getElementById('alts'),v=da.value.trim().toUpperCase();
+ if(!v||!S.length){el.innerHTML='';return}
+ const b=brand(curName).toUpperCase();
+ const m=S.filter(r=>r[0].toUpperCase()===v);
+ if(!m.length){el.innerHTML='';return}
+ m.sort((x,y)=>(y[1].toUpperCase().startsWith(b))-(x[1].toUpperCase().startsWith(b)));
+ el.innerHTML=`<h3>المسجّل بنفس المادة عند الهيئة (${m.length})</h3><ul>`+m.slice(0,80).map(r=>`<li class="${r[1].toUpperCase().startsWith(b)?'me':''}">${esc(r[1])}<small>${esc([r[2],r[3],r[4]?r[4]+' ر.س':''].filter(Boolean).join(' · '))}</small></li>`).join('')+'</ul>';
+}
+document.getElementById('sug').addEventListener('click',e=>{const c=e.target.closest('button');if(!c)return;da.value=c.dataset.s;links();sug()});
+da.addEventListener('input',sug);
 function fmtExp(e){if(!/^\d{6}$/.test(e))return {t:e,bad:false};let y=2000+ +e.slice(0,2),m=+e.slice(2,4),d=+e.slice(4,6);
  if(d===0)d=new Date(y,m,0).getDate();const dt=new Date(y,m-1,d),now=new Date();now.setHours(0,0,0,0);
  return {t:String(d).padStart(2,'0')+'-'+String(m).padStart(2,'0')+'-'+y+(dt<now?' (منتهي)':''),bad:dt<now}}

@@ -42,13 +42,15 @@ def rows(html):
 def last_page(html):
     soup = BeautifulSoup(html, "html.parser")
     nums = [int(m.group(1)) for a in soup.find_all("a", href=True)
-            for m in [re.search(r"drugs-list\?page=(\d+)", a["href"])] if m]
+            for m in [re.search(r"[?&]page=(\d+)", a["href"])] if m]
     return max(nums) if nums else 0
 
 first = get(0)
 if not first:
     sys.exit("ما قدرتش أوصل لموقع الهيئة")
 last = last_page(first)
+if last < 5:
+    last = 800  # لو ما لقيناش الترقيم، نجرب لحد 800 ونشيل الصفحات الفاضية/المكررة
 print("آخر صفحة:", last)
 
 def job(p):
@@ -60,6 +62,7 @@ with ThreadPoolExecutor(4) as ex:
     results = list(ex.map(job, range(last + 1)))
 
 failed = [i for i, r in enumerate(results) if r is None]
+print("أول صف:", results[0][:1] if results and results[0] else None)
 data, seen = [], set()
 for r in results:
     for row in r or []:
