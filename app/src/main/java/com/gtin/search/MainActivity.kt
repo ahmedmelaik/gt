@@ -1,0 +1,152 @@
+package com.gtin.search
+
+import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.WebViewAssetLoader
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import org.json.JSONObject
+
+class MainActivity : ComponentActivity() {
+
+    private lateinit var web: WebView
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+
+    // اختيار ملف Excel لما تدوس "رفع ملف Excel جديد"
+    private val pickFile = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        fileCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+        fileCallback = null
+    }
+
+    // الصفحة بتنادي Android.copy(...) عشان تنسخ الـ GTIN
+    inner class Bridge {
+        @JavascriptInterface
+        fun copy(text: String) {
+            val cm = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+            cm.setPrimaryClip(ClipData.newPlainText("GTIN", text))
+            runOnUiThread { Toast.makeText(this@MainActivity, "اتنسخ: $text", Toast.LENGTH_SHORT).show() }
+        }
+
+        @JavascriptInterface
+        fun scan() {
+            runOnUiThread { startScan() }
+        }
+    }
+
+    private fun startScan() {
+        val options = GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(Barcode.FORMAT_DATA_MATRIX, Barcode.FORMAT_EAN_13, Barcode.FORMAT_QR_CODE)
+            .enableAutoZoom()
+            .build()
+        GmsBarcodeScanning.getClient(this, options).startScan()
+            .addOnSuccessListener { code ->
+                val raw = code.rawValue ?: ""
+                val r = Gs1.parse(raw)
+                val json = JSONObject()
+                    .put("raw", raw)
+                    .put("gtin", r["01"] ?: "")
+                    .put("exp", r["17"] ?: "")
+                    .put("bn", r["10"] ?: "")
+                    .put("sn", r["21"] ?: "")
+                web.evaluateJavascript("window.onScan && window.onScan($json)", null)
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(this, "المسح ما اشتغلش: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+
+        web = WebView(this)
+        web.setBackgroundColor(Color.parseColor("#0b5563"))
+        setContentView(web)
+
+        // عشان الصفحة ما تدخلش تحت شريط الحالة أو الكيبورد
+        ViewCompat.setOnApplyWindowInsetsListener(web) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+
+        // بيخدم ملفات assets على https://appassets.androidplatform.net عشان localStorage يشتغل صح
+        val loader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            setSupportMultipleWindows(false)
+            allowFileAccess = false
+            allowContentAccess = true
+        }
+        web.addJavascriptInterface(Bridge(), "Android")
+
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                loader.shouldInterceptRequest(request.url)
+
+            // أي رابط خارجي (الهيئة، Drugs.com، DailyMed) يفتح في المتصفح
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val url = request.url
+                if (url.host == "appassets.androidplatform.net") return false
+                try { startActivity(Intent(Intent.ACTION_VIEW, url)) } catch (_: Exception) {}
+                return true
+            }
+        }
+
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams
+            ): Boolean {
+                fileCallback?.onReceiveValue(null)
+                fileCallback = callback
+                pickFile.launch("*/*")
+                return true
+            }
+        }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                // لو نافذة الـ QR مفتوحة اقفلها، غير كده اخرج
+                web.evaluateJavascript(
+                    "(function(){var d=document.getElementById('dlg');if(d&&d.open){d.close();return 1}return 0})()"
+                ) { r -> if (r != "1") finish() }
+            }
+        })
+
+        if (savedInstanceState == null) {
+            web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+        } else {
+            web.restoreState(savedInstanceState)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        web.saveState(outState)
+    }
+}
