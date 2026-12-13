@@ -65,6 +65,7 @@ dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-rad
 #alts li{padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px;direction:ltr;text-align:left}
 #alts li:last-child{border:0}
 #alts li small{color:var(--mute);display:block}
+#alts li{cursor:pointer}#alts li.pick{outline:2px solid var(--acc);outline-offset:-2px}
 #alts li.me{background:color-mix(in srgb,var(--acc) 25%,transparent)}
 .lk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .lk a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 8px;border-radius:10px;background:var(--brand);color:#fff;text-decoration:none;font-size:14px;line-height:1.3}
@@ -186,8 +187,14 @@ function alts(){
  const m=S.filter(r=>r[0].toUpperCase()===v);
  if(!m.length){el.innerHTML='';return}
  m.sort((x,y)=>(y[1].toUpperCase().startsWith(b))-(x[1].toUpperCase().startsWith(b)));
- el.innerHTML=`<h3>المسجّل بنفس المادة عند الهيئة (${m.length})</h3><ul>`+m.slice(0,80).map(r=>`<li class="${r[1].toUpperCase().startsWith(b)?'me':''}">${esc(r[1])}<small>${esc([r[2],r[3],r[4]?r[4]+' ر.س':''].filter(Boolean).join(' · '))}</small></li>`).join('')+'</ul>';
+ AL=m.slice(0,120);
+ el.innerHTML=`<h3>المسجّل بنفس المادة عند الهيئة (${m.length})</h3><p class="sh">اضغط على الصنف المطابق عشان يتسجل وصفه</p><ul>`+AL.map((r,i)=>`<li data-i="${i}" class="${r[1].toUpperCase().startsWith(b)?'me':''}">${esc(r[1])}<small>${esc(pdesc(r))}</small>${(r[12]||r[13])?`<small>${esc([r[12],r[13]].filter(Boolean).join(' · '))}</small>`:''}</li>`).join('')+'</ul>';
 }
+let AL=[];
+function pdesc(r){const st=r[2]?(r[2]+(r[6]?' '+r[6]:'')):'';const pk=[r[7],r[8]].filter(Boolean).join(' ');const sz=r[9]?(r[9]+(r[10]?' '+r[10]:'')):'';
+ return [st,r[3],pk&&('عبوة: '+pk),sz,r[4]?r[4]+' ر.س':''].filter(Boolean).join(' · ')}
+document.getElementById('alts').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li)return;const r=AL[+li.dataset.i];
+ da.value=r[0];dd.value=r[1]+' — '+pdesc(r);links();sug();for(const x of document.querySelectorAll('#alts li'))x.classList.toggle('pick',x===li)});
 document.getElementById('sug').addEventListener('click',e=>{const c=e.target.closest('button');if(!c)return;da.value=c.dataset.s;links();sug()});
 da.addEventListener('input',sug);
 function fmtExp(e){if(!/^\d{6}$/.test(e))return {t:e,bad:false};let y=2000+ +e.slice(0,2),m=+e.slice(2,4),d=+e.slice(4,6);

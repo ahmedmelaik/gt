@@ -1,6 +1,11 @@
 name: Sync SFDA drug list
 on:
   workflow_dispatch:
+    inputs:
+      full:
+        description: "اسحب كل التفاصيل من الأول"
+        type: boolean
+        default: false
   schedule:
     - cron: "17 2 1 * *"   # أول كل شهر
   push:
@@ -11,16 +16,19 @@ permissions:
 jobs:
   scrape:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install requests beautifulsoup4
       - name: Scrape
+        env:
+          FULL: ${{ inputs.full && '1' || '0' }}
         run: |
           set -o pipefail
           python scripts/scrape_sfda.py 2>&1 | tee scrape.log || { tail -20 scrape.log | while IFS= read -r l; do echo "::error::$l"; done; exit 1; }
-          grep -E "آخر صفحة|أدوية" scrape.log | while IFS= read -r l; do echo "::notice::$l"; done
+          grep -E "آخر صفحة|أدوية|تفاصيل|مثال" scrape.log | while IFS= read -r l; do echo "::notice::$l"; done
       - name: Commit
         run: |
           git config user.name "github-actions"
