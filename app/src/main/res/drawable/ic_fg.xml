@@ -1,6 +1,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <!-- باركود بسيط -->
-    <path android:fillColor="#FFFFFF" android:pathData="M34,38h4v32h-4zM41,38h2v32h-2zM46,38h5v32h-5zM54,38h2v32h-2zM59,38h3v32h-3zM65,38h2v32h-2zM70,38h4v32h-4z"/>
-    <path android:fillColor="#E8A317" android:pathData="M30,52h48v4h-48z"/>
+    <!-- كبسولة بنصّين (أصفر + ليموني) وعلى النص التاني خطوط باركود -->
+    <group android:rotation="-40" android:pivotX="54" android:pivotY="54">
+        <path android:fillColor="#F6C94C" android:pathData="M38,42H54V66H38A12,12 0,0 1,38 42Z"/>
+        <path android:fillColor="#CFDD7F" android:pathData="M54,42H70A12,12 0,0 1,70 66H54Z"/>
+        <path android:fillColor="#1B1B1D" android:pathData="M59,47h2.4v14h-2.4zM63.4,47h1.2v14h-1.2zM66.4,47h2.6v14h-2.6zM70.8,47h1.2v14h-1.2z"/>
+    </group>
 </vector>

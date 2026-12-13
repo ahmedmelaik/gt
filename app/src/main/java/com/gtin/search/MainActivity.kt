@@ -21,6 +21,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
@@ -47,9 +48,25 @@ class MainActivity : ComponentActivity() {
             runOnUiThread { Toast.makeText(this@MainActivity, "اتنسخ: $text", Toast.LENGTH_SHORT).show() }
         }
 
+        // الصفحة بتبلّغ بالوضع (ليلي/نهاري) عشان نلوّن شريط الحالة والتنقل
+        @JavascriptInterface
+        fun theme(dark: Boolean) {
+            runOnUiThread { applyTheme(dark) }
+        }
+
         @JavascriptInterface
         fun scan() {
             runOnUiThread { startScan() }
+        }
+    }
+
+    private fun applyTheme(dark: Boolean) {
+        val bg = if (dark) Color.parseColor("#141414") else Color.parseColor("#F5F3FF")
+        web.setBackgroundColor(bg)
+        window.decorView.setBackgroundColor(bg)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
         }
     }
 
@@ -81,7 +98,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         web = WebView(this)
-        web.setBackgroundColor(Color.parseColor("#0b5563"))
+        web.setBackgroundColor(Color.parseColor("#141414"))
         setContentView(web)
 
         // عشان الصفحة ما تدخلش تحت شريط الحالة أو الكيبورد
@@ -141,7 +158,8 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
         } else {
-            web.restoreState(savedInstanceState)
+            // بعد تدوير الشاشة ما نعيدش شاشة البداية
+            web.loadUrl("https://appassets.androidplatform.net/assets/index.html#nosplash")
         }
     }
 
