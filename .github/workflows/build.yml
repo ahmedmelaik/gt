@@ -17,11 +17,18 @@ jobs:
         with: { ref: main }
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4   # كاش للمكتبات عشان Maven Central ما يرفضش (429)
       - name: Build
         run: |
           chmod +x gradlew
           set -o pipefail
-          if ! ./gradlew :app:assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log; then
+          ok=0
+          for a in 1 2 3; do
+            if ./gradlew :app:assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log; then ok=1; break; fi
+            grep -q "status code 429" build.log || break
+            echo "Maven Central رجّع 429، هستنى وأحاول تاني"; sleep 90
+          done
+          if [ $ok = 0 ]; then
             grep -E -A12 "^e: |error:|What went wrong|AAPT|Caused by|Could not GET|status code" build.log | grep -v "^\s*$" | head -60 | while IFS= read -r l; do echo "::error::$l"; done
             exit 1
           fi
