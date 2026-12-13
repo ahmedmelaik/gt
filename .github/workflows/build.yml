@@ -3,13 +3,18 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Sync SFDA drug list"]
+    types: [completed]
 permissions:
   contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     steps:
       - uses: actions/checkout@v5
+        with: { ref: main }
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
       - name: Build

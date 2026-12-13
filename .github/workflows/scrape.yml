@@ -1,0 +1,29 @@
+name: Sync SFDA drug list
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 2 1 * *"   # أول كل شهر
+  push:
+    branches: [main]
+    paths: [scripts/scrape_sfda.py, .github/workflows/scrape.yml]
+permissions:
+  contents: write
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests beautifulsoup4
+      - name: Scrape
+        run: |
+          set -o pipefail
+          python scripts/scrape_sfda.py 2>&1 | tee scrape.log || { tail -20 scrape.log | while IFS= read -r l; do echo "::error::$l"; done; exit 1; }
+          grep -E "آخر صفحة|أدوية" scrape.log | while IFS= read -r l; do echo "::notice::$l"; done
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add app/src/main/assets/sfda.json
+          git diff --cached --quiet || (git commit -m "تحديث قائمة أدوية الهيئة" && git push)
