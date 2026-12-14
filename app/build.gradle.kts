@@ -38,6 +38,7 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.webkit:webkit:1.12.1")
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
     // ماسح الباركود من Google (DataMatrix / QR / EAN) من غير صلاحية كاميرا
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 }

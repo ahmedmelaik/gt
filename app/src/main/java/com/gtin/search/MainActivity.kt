@@ -15,6 +15,11 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.provider.DocumentsContract
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -199,6 +204,35 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        // ---- إشعارات الانتهاء ----
+        @JavascriptInterface
+        fun setExpiry(json: String) {
+            prefs.edit().putString("expiry", json).apply()
+            ExpiryWorker.runNow(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun notifState(): String {
+            val allowed = Build.VERSION.SDK_INT < 33 ||
+                ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            return JSONObject()
+                .put("on", prefs.getBoolean("notifOn", false))
+                .put("extra", prefs.getBoolean("notifExtra", true))
+                .put("allowed", allowed && NotificationManagerCompat.from(this@MainActivity).areNotificationsEnabled())
+                .toString()
+        }
+
+        @JavascriptInterface
+        fun setNotif(on: Boolean, extra: Boolean) {
+            prefs.edit().putBoolean("notifOn", on).putBoolean("notifExtra", extra).apply()
+            runOnUiThread {
+                if (on && Build.VERSION.SDK_INT >= 33 &&
+                    ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                ) askNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
+                else afterNotifChange()
+            }
+        }
+
         @JavascriptInterface
         fun scan() {
             runOnUiThread { startScan() }
@@ -217,6 +251,24 @@ class MainActivity : ComponentActivity() {
     }
 
     private val pool = Executors.newFixedThreadPool(4)
+    private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { afterNotifChange() }
+    private fun afterNotifChange() {
+        if (prefs.getBoolean("notifOn", false)) { ExpiryWorker.schedule(this); ExpiryWorker.runNow(this) }
+        web.evaluateJavascript("window.onNotifState && window.onNotifState()", null)
+    }
+    private var pageReady = false
+    private var pendingOpen: String? = null
+    private fun handleOpen(i: Intent?) {
+        if (i == null) return
+        val o = i.getStringExtra("open") ?: return
+        i.removeExtra("open")
+        if (pageReady) web.evaluateJavascript("window.openHist && window.openHist()", null) else pendingOpen = o
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleOpen(intent)
+    }
     private val prefs by lazy { getSharedPreferences("gtin", MODE_PRIVATE) }
     private val pickDir = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
@@ -306,6 +358,14 @@ class MainActivity : ComponentActivity() {
         web.addJavascriptInterface(Bridge(), "Android")
 
         web.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String) {
+                pageReady = true
+                if (pendingOpen != null) {
+                    pendingOpen = null
+                    view.postDelayed({ view.evaluateJavascript("window.openHist && window.openHist()", null) }, 2200)
+                }
+            }
+
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                 loader.shouldInterceptRequest(request.url)
 
@@ -337,6 +397,9 @@ class MainActivity : ComponentActivity() {
                 ) { r -> if (r != "1") finish() }
             }
         })
+
+        if (prefs.getBoolean("notifOn", false)) ExpiryWorker.schedule(this)
+        handleOpen(intent)
 
         if (savedInstanceState == null) {
             web.loadUrl("https://appassets.androidplatform.net/assets/index.html")

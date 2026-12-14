@@ -79,9 +79,10 @@ header{padding:22px 0 8px}
 .top p{margin:0;font-size:13px;color:var(--mute)}
 .ib{width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--field);cursor:pointer;flex:none}
 .ib svg{width:22px;height:22px}
-.top{gap:8px}.top .ib{width:42px;height:42px}
+.top{gap:6px}.top .ib{width:40px;height:40px}.top .ib svg{width:20px;height:20px}
 .top h1{white-space:nowrap}
-@media(max-width:460px){.top p{display:none}.top svg.mini{width:36px;height:36px}.top h1{font-size:20px}}
+@media(max-width:460px){.top p{display:none}.top svg.mini{width:34px;height:34px}.top h1{font-size:19px}}
+@media(max-width:370px){.top svg.mini{display:none}}
 .ib{position:relative}.bdg{position:absolute;top:-2px;inset-inline-end:-2px;min-width:20px;height:20px;border-radius:10px;background:var(--cor);color:#fff;font:700 11px/20px R;font-style:normal;padding:0 5px;text-align:center}
 #updI.spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .upn{margin-top:12px;border-radius:22px;padding:12px 16px;background:var(--acc);color:var(--accInk);display:flex;align-items:center;gap:10px;font-size:14px}
@@ -103,6 +104,7 @@ header{padding:22px 0 8px}
   <button class="ib" id="histB" aria-label="سجل المسح والانتهاء"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><i id="histN" class="bdg" hidden></i></button>
   <button class="ib" id="updI" aria-label="تحديث الأسعار"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L3 9"/><path d="M3 4v5h5M4 13a8 8 0 0 0 14.6 4.5L21 15"/><path d="M21 20v-5h-5"/></svg></button>
   <button class="ib" id="mode" aria-label="تغيير الوضع الليلي والنهاري"></button>
+  <button class="ib" id="setB" aria-label="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
  </div>
  <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
  <input id="q" type="search" placeholder="مثال: humulin أو panadol" autocomplete="off"></div>
@@ -236,20 +238,6 @@ label.up input{display:none}
  <div id="most"></div>
  <div class="az" id="az"></div>
  <div id="list"></div>
- <footer>
-  قائمة الهيئة: <span id="sf">—</span> دوا. لو نزّلت ملف أحدث من رصد ارفعه هنا:
-  <br><label class="up">رفع ملف Excel جديد<input type="file" id="f" accept=".xlsx,.xls,.csv"></label>
-  <div id="st"></div>
-  <div class="bk">
-   <h3>نسخة احتياطية للربط</h3>
-   <p>صدّر المواد الفعالة والأوصاف والأصناف اللي ضفتها، وادمجها على أي جهاز تاني.</p>
-   <div class="bkb"><button id="exp" type="button">تصدير ملف</button><label class="bkl">استيراد ودمج<input type="file" id="imp" accept=".json,application/json"></label></div>
-   <h3 style="margin-top:18px">تصدير Excel</h3><p>كل صنف بالـ GTIN والمادة الفعالة والتركيز والشكل والعبوة والسعر ورقم التسجيل.</p>
-   <div class="bkb"><button id="xOk" type="button">الأصناف الموفّقة</button><button id="xCur" type="button" class="alt">القايمة الحالية</button></div>
-   <div class="bset"><button id="bdir" type="button">نسخ تلقائي أسبوعي…</button><button id="bnow" type="button" hidden>انسخ دلوقتي</button></div>
-   <div id="bst"></div>
-  </div>
- </footer>
 </main>
 <button id="fab" hidden aria-label="مسح الباركود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9v6M11 9v6M14 9v6M17 9v6" stroke-width="1.8"/></svg></button>
 
@@ -334,7 +322,22 @@ dialog::backdrop{background:#000a}
 #toast span{flex:1;line-height:1.4}#toast button{flex:none}
 #toast button{border:0;background:var(--yel);color:#111;border-radius:16px;height:36px;padding:0 14px;font-weight:700;cursor:pointer}
 [data-mode=light] #toast{background:var(--navy)}[data-mode=light] #toast button{background:#B89BFF;color:#111}
-#hdlg{background:var(--bg2);color:var(--ink)}
+#hdlg,#sdlg{background:var(--bg2);color:var(--ink)}
+dialog.full{max-height:100vh;height:100%;border-radius:0;margin:0;max-width:none}
+dialog.full[open]{animation:slidein .3s cubic-bezier(.2,.9,.3,1)}@keyframes slidein{from{transform:translateX(-30%);opacity:.3}}
+#sdlg .sh-in{max-width:720px;margin:auto;padding-top:max(18px,env(safe-area-inset-top))}
+.shd{display:flex;align-items:center;gap:12px;margin-bottom:6px}.shd h2{margin:0;font-size:24px}
+#sdlg .bk{margin-top:14px;background:var(--field)}[data-mode=light] #sdlg .bk{background:#fff}
+.bkb button.on{outline:3px solid var(--acc);outline-offset:-3px}
+.up2{display:grid!important;height:52px!important;width:100%;background:var(--acc)!important;color:var(--accInk)!important}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;font-size:15px;cursor:pointer}
+.sw input{position:absolute;opacity:0;pointer-events:none}
+.sw i{flex:none;width:52px;height:30px;border-radius:15px;background:var(--line);position:relative;transition:.2s}
+.sw i::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px #0004}
+.sw input:checked+i{background:var(--acc)}.sw input:checked+i::after{right:25px}
+.sw input:disabled+i{opacity:.4}
+[data-mode=dark] #sdlg .bkl,[data-mode=dark] #sdlg .bkb button.alt,[data-mode=dark] #sdlg .bset button{background:#ffffff17;color:var(--ink)}
+[data-mode=dark] .sw i{background:#ffffff2e}
 #hdlg h2{margin:0 0 4px;font-size:20px}#hdlg h3{font-size:15px;margin:18px 0 8px;color:var(--mute);font-weight:500}
 .hl{list-style:none;margin:0;padding:0}
 .hl li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--field);margin-bottom:8px;cursor:pointer}
@@ -350,6 +353,32 @@ dialog::backdrop{background:#000a}
 .bset{display:flex;gap:10px;margin-top:10px}.bset button{flex:1;height:46px;border-radius:23px;border:0;cursor:pointer;background:var(--field);color:var(--ink);font-size:14px}
 </style>
 <div id="toast"><span id="tmsg"></span><button id="tact" hidden></button></div>
+<dialog id="sdlg" class="full"><div class="sh-in">
+ <div class="shd"><button class="ib" id="sback" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><h2>الإعدادات</h2></div>
+
+ <div class="bk"><h3>الشكل</h3><p>الوضع الليلي أو النهاري للتطبيق.</p>
+  <div class="bkb"><button id="mDark" type="button" class="alt">ليلي</button><button id="mLight" type="button" class="alt">نهاري</button></div></div>
+
+ <div class="bk" id="nset"><h3>إشعارات الانتهاء</h3><p>إشعار على الموبايل قبل انتهاء أي صنف مسحته بـ 3 شهور، حتى لو التطبيق مقفول.</p>
+  <label class="sw"><span>تشغيل الإشعارات</span><input type="checkbox" id="nOn"><i></i></label>
+  <label class="sw"><span>تذكير تاني قبلها بشهر ويوم الانتهاء</span><input type="checkbox" id="nExtra"><i></i></label>
+  <div id="nst" class="hint"></div></div>
+
+ <div class="bk"><h3>نسخة احتياطية للربط</h3>
+  <p>صدّر المواد الفعالة والأوصاف والأصناف اللي ضفتها، وادمجها على أي جهاز تاني.</p>
+  <div class="bkb"><button id="exp" type="button">تصدير ملف</button><label class="bkl">استيراد ودمج<input type="file" id="imp" accept=".json,application/json"></label></div>
+  <div class="bset"><button id="bdir" type="button">نسخ تلقائي أسبوعي…</button><button id="bnow" type="button" hidden>انسخ دلوقتي</button></div>
+  <div id="bst" class="hint"></div></div>
+
+ <div class="bk"><h3>تصدير Excel</h3><p>كل صنف بالـ GTIN والمادة الفعالة والتركيز والشكل والعبوة والسعر ورقم التسجيل.</p>
+  <div class="bkb"><button id="xOk" type="button">الأصناف الموفّقة</button><button id="xCur" type="button" class="alt">القايمة الحالية</button></div></div>
+
+ <div class="bk"><h3>بيانات رصد والهيئة</h3><p>قائمة الهيئة جوه التطبيق: <span id="sf">—</span> دوا. لو نزّلت ملف أحدث من رصد (Drug Count) ارفعه هنا.</p>
+  <label class="bkl up2">رفع ملف Excel من رصد<input type="file" id="f" accept=".xlsx,.xls,.csv"></label>
+  <div id="st" class="hint"></div></div>
+
+ <div class="bk"><h3>عن التطبيق</h3><p id="about">دليل الأدوية · GTIN</p></div>
+</div></dialog>
 <dialog id="hdlg"><div class="sh-in"><div class="grab"></div>
  <h2>سجل المسح</h2><div class="hint">الأصناف اللي مسحتها بالكاميرا وتواريخ انتهائها</div>
  <div id="hexp"></div><h3>آخر المسح</h3><ul class="hl" id="hlist"></ul>
@@ -654,11 +683,11 @@ const hdlg=$('hdlg');swipe(hdlg);
 $('histB').addEventListener('click',()=>{renderHist();hdlg.showModal()});
 $('hclose').addEventListener('click',()=>hdlg.close());
 hdlg.addEventListener('click',e=>{if(e.target===hdlg)hdlg.close();const li=e.target.closest('li[data-g]');if(li){hdlg.close();openQR(li.dataset.g,null,COLS[2])}});
-$('hclr').addEventListener('click',()=>{const old=H;H=[];SV('gtin-scans',H);renderHist();histBadge();toast('اتمسح السجل','تراجع',()=>{H=old;SV('gtin-scans',H);renderHist();histBadge()})});
+$('hclr').addEventListener('click',()=>{const old=H;H=[];SV('gtin-scans',H);renderHist();histBadge();pushExpiry();toast('اتمسح السجل','تراجع',()=>{H=old;SV('gtin-scans',H);renderHist();histBadge();pushExpiry()})});
 histBadge();
 window.onScan=function(s){if(!s||!s.gtin){q.value=(s&&s.raw)||'';shown=40;run();return}
  const g=String(s.gtin).padStart(14,'0');
- H=H.filter(x=>!(x.g===g&&(x.bn||'')===(s.bn||'')));H.unshift({g,exp:s.exp||'',bn:s.bn||'',t:Date.now()});H=H.slice(0,300);SV('gtin-scans',H);histBadge();q.value=g;shown=40;run();openQR(g,s,COLS[0])};
+ H=H.filter(x=>!(x.g===g&&(x.bn||'')===(s.bn||'')));H.unshift({g,exp:s.exp||'',bn:s.bn||'',t:Date.now()});H=H.slice(0,300);SV('gtin-scans',H);histBadge();pushExpiry();q.value=g;shown=40;run();openQR(g,s,COLS[0])};
 const fab=$('fab');if(window.Android&&Android.scan){fab.hidden=false;fab.addEventListener('click',()=>Android.scan())}
 
 /* ---- مشاركة كارت الدوا ---- */
@@ -728,6 +757,29 @@ function exportXlsx(list,label){if(!window.XLSX){toast('مكتبة Excel ما ا
  XLSX.writeFile(wb,name);toast(`اتصدّر ${list.length} صنف لـ Excel`)}
 $('xOk').addEventListener('click',()=>exportXlsx(D.filter(r=>A[r[0]]),'matched'));
 $('xCur').addEventListener('click',()=>exportXlsx(hits,'list'));
+
+/* ---- صفحة الإعدادات ---- */
+const sdlg=$('sdlg');
+function syncModeBtns(){const m=document.documentElement.dataset.mode;$('mDark').classList.toggle('on',m==='dark');$('mLight').classList.toggle('on',m==='light')}
+$('setB').addEventListener('click',()=>{syncModeBtns();notifUI();sdlg.showModal();sdlg.scrollTop=0});
+$('sback').addEventListener('click',()=>sdlg.close());
+$('mDark').addEventListener('click',()=>{setMode('dark',true);syncModeBtns()});
+$('mLight').addEventListener('click',()=>{setMode('light',true);syncModeBtns()});
+$('about').textContent='دليل الأدوية · GTIN'+(window.Android&&Android.versionCode?' · build '+Android.versionCode():'');
+
+/* ---- إشعارات الانتهاء ---- */
+const hasN=!!(window.Android&&Android.setExpiry);
+function pushExpiry(){if(!hasN)return;const nm=g=>(D.find(r=>r[0]===g)||[,g])[1];
+ try{Android.setExpiry(JSON.stringify(H.filter(x=>expDate(x.exp)).map(x=>({g:x.g,name:nm(x.g),exp:x.exp,bn:x.bn||''}))))}catch(e){}}
+function notifUI(){const on=$('nOn'),ex=$('nExtra'),st=$('nst');
+ if(!hasN){on.disabled=ex.disabled=true;st.textContent='الإشعارات بتشتغل جوه التطبيق على الموبايل بس.';return}
+ const s=JSON.parse(Android.notifState());on.checked=s.on;ex.checked=s.extra;ex.disabled=!s.on;
+ const n=H.filter(x=>['bad','soon'].includes(expCls(x.exp))).length;
+ st.textContent=!s.on?'الإشعارات مقفولة.':!s.allowed?'أندرويد مانع إشعارات التطبيق، فعّلها من إعدادات الموبايل.':`شغالة · بيشيّك مرة كل يوم · ${H.length} صنف في السجل، منهم ${n} منتهي أو بينتهي خلال 3 شهور.`}
+window.onNotifState=notifUI;
+if(hasN){$('nOn').addEventListener('change',e=>Android.setNotif(e.target.checked,$('nExtra').checked));
+ $('nExtra').addEventListener('change',e=>Android.setNotif($('nOn').checked,e.target.checked));pushExpiry()}
+window.openHist=()=>{renderHist();if(!hdlg.open)hdlg.showModal()};
 
 /* ---- نسخ تلقائي أسبوعي ---- */
 const hasBk=!!(window.Android&&Android.pickBackupDir);
