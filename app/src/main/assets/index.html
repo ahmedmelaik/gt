@@ -120,7 +120,7 @@ header{padding:22px 0 8px}
 .ring2 .tr{stroke:#1111111f}.ring2 .fg{stroke:#111}
 [data-mode=light] .ring2 .tr{stroke:#ffffff26}[data-mode=light] .ring2 .fg{stroke:#B89BFF}
 </style>
-<section class="w"><div class="sum">
+<section class="w"><div class="sum" id="sum" role="button" tabindex="0" aria-label="اعرض الأصناف اللي لسه ما اتوفّقتش">
  <div class="tx"><small>أصنافك من رصد</small><b id="sN">0</b><p id="sP"></p><button id="upd" type="button">تحديث الأسعار</button><p id="uS" class="us"></p></div>
  <div class="ring2"><svg viewBox="0 0 76 76"><circle class="tr" cx="38" cy="38" r="32" fill="none" stroke-width="7"/><circle class="fg" id="sR" cx="38" cy="38" r="32" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201"/></svg><span id="sV">0%</span></div>
 </div><div id="chg"></div></section>
@@ -128,6 +128,23 @@ header{padding:22px 0 8px}
 <!-- ===== List ===== -->
 <style>
 main{padding-bottom:120px}
+.sum{cursor:pointer;transition:transform .15s}.sum:active{transform:scale(.98)}
+.sum.on{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--yel)}
+[data-mode=light] .sum.on{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--pur)}
+.sum small::after{content:" · اضغط لعرض غير الموفّق";opacity:.8}
+.sum.on small::after{content:" · بيعرض غير الموفّق بس"}
+.flt{display:flex;gap:8px;margin-bottom:10px}
+.flt button{flex:1;height:44px;border-radius:22px;border:0;background:var(--field);cursor:pointer;font-size:14px;font-weight:500}
+.flt button.on{background:var(--acc);color:var(--accInk)}
+[data-mode=light] .flt button{background:#fff;box-shadow:0 4px 12px #7c5cfc12}
+[data-mode=light] .flt button.on{background:var(--pur);color:#fff}
+.az{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none;direction:ltr;position:sticky;top:0;z-index:3;background:var(--bg)}
+.az::-webkit-scrollbar{display:none}
+.az button{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--field);cursor:pointer;font-weight:700;font-size:15px}
+.az button.on{background:var(--acc);color:var(--accInk)}
+[data-mode=light] .az button{background:#fff}
+[data-mode=light] .az button.on{background:var(--pur);color:#fff}
+.az button.x{width:auto;padding:0 14px;font-weight:500;font-size:13px}
 .lh{display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 10px}
 .lh h2{margin:0;font-size:20px}
 .lh span{color:var(--mute);font-size:14px}
@@ -190,6 +207,8 @@ label.up input{display:none}
 </style>
 <main class="w">
  <div class="lh"><h2>أدويتك</h2><span id="count"></span></div>
+ <div class="flt" id="flt"><button data-f="all">الكل</button><button data-f="un">غير موفّق</button><button data-f="ok">موفّق</button></div>
+ <div class="az" id="az"></div>
  <div id="list"></div>
  <footer>
   قائمة الهيئة: <span id="sf">—</span> دوا. لو نزّلت ملف أحدث من رصد ارفعه هنا:
@@ -330,8 +349,24 @@ function summary(){const n=D.length,m=D.filter(r=>A[r[0]]).length,p=n?Math.round
 let shown=40,hits=[];
 const words=()=>norm(q.value).trim().split(/\s+/).filter(Boolean);
 function hl(t,ws){let s=esc(t);for(const w of ws){if(!w)continue;const re=new RegExp('('+esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');s=s.replace(re,'<mark>$1</mark>')}return s}
-function run(){const ws=words();hits=[];D.forEach((r,i)=>{if(ws.every(w=>idx[i].includes(w)))hits.push(r)});
- cnt.textContent=ws.length?hits.length+' نتيجة':D.length.toLocaleString('en')+' صنف';render(ws);summary()}
+let fS='all',fL='';
+const letter=n=>{const c=String(n).trim().charAt(0).toUpperCase();return /[A-Z]/.test(c)?c:'#'};
+function run(){const ws=words();hits=[];D.forEach((r,i)=>{
+  if(fS==='un'&&A[r[0]])return;if(fS==='ok'&&!A[r[0]])return;if(fL&&letter(r[1])!==fL)return;
+  if(ws.every(w=>idx[i].includes(w)))hits.push(r)});
+ const filtered=ws.length||fS!=='all'||fL;
+ cnt.textContent=filtered?hits.length.toLocaleString('en')+' من '+D.length.toLocaleString('en'):D.length.toLocaleString('en')+' صنف';
+ for(const b of document.querySelectorAll('#flt button'))b.classList.toggle('on',b.dataset.f===fS);
+ $('sum').classList.toggle('on',fS==='un');azBar();render(ws);summary()}
+function azBar(){const pool=D.filter(r=>fS==='all'||(fS==='un'?!A[r[0]]:!!A[r[0]]));const cnt={};for(const r of pool){const l=letter(r[1]);cnt[l]=(cnt[l]||0)+1}
+ const L=Object.keys(cnt).sort((a,b)=>a==='#'?1:b==='#'?-1:a.localeCompare(b));
+ $('az').innerHTML=(fL?'<button class="x" data-l="">كل الحروف ✕</button>':'')+L.map(l=>`<button data-l="${l}" class="${l===fL?'on':''}" title="${cnt[l]}">${l}</button>`).join('')}
+$('flt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fS=b.dataset.f;shown=40;run()});
+$('az').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fL=b.dataset.l===fL?'':b.dataset.l;shown=40;run();
+ const t=$('az').getBoundingClientRect().top+scrollY-8;if(scrollY>t)scrollTo({top:t})});
+const toggleUn=()=>{fS=fS==='un'?'all':'un';shown=40;run();$('flt').scrollIntoView({behavior:'smooth',block:'start'})};
+$('sum').addEventListener('click',e=>{if(e.target.closest('#upd'))return;toggleUn()});
+$('sum').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.target.closest('#upd'))toggleUn()});
 function render(ws){
  list.innerHTML=hits.length?hits.slice(0,shown).map((r,i)=>{const t=TILES[i%5],a=A[r[0]],n=N[r[0]];
  return `<div class="c" data-g="${esc(r[0])}" style="background:${COLS[i%4]}"><div class="ic" style="background:${t[0]};color:${t[1]}">${PILL}</div><div class="bd">
