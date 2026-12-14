@@ -42,4 +42,5 @@ jobs:
           tag_name: latest
           name: GtinSearch (latest build)
           make_latest: true
+          body: "build ${{ github.run_number }}"
           files: GtinSearch.apk

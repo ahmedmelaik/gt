@@ -14,12 +14,14 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.provider.DocumentsContract
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -101,6 +103,77 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        // نص خام (للتحقق من وجود نسخة جديدة على GitHub)
+        @JavascriptInterface
+        fun fetchText(reqId: Int, url: String) {
+            val host = Uri.parse(url).host
+            if (!url.startsWith("https://") || host !in setOf("api.github.com", "www.sfda.gov.sa")) return
+            pool.execute {
+                val out = try {
+                    val c = (URL(url).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 15000; readTimeout = 20000
+                        setRequestProperty("User-Agent", "GtinSearch")
+                    }
+                    val t = c.inputStream.bufferedReader().use { it.readText() }
+                    c.disconnect(); JSONObject.quote(t)
+                } catch (e: Exception) { "null" }
+                runOnUiThread { web.evaluateJavascript("window.onText && window.onText($reqId,$out)", null) }
+            }
+        }
+
+        @JavascriptInterface
+        fun versionCode(): Int = try {
+            val pi = packageManager.getPackageInfo(packageName, 0)
+            if (android.os.Build.VERSION.SDK_INT >= 28) pi.longVersionCode.toInt() else @Suppress("DEPRECATION") pi.versionCode
+        } catch (e: Exception) { 0 }
+
+        // مشاركة صورة كارت الدوا (PNG base64)
+        @JavascriptInterface
+        fun shareImage(b64: String, name: String) {
+            runOnUiThread {
+                try {
+                    val dir = java.io.File(cacheDir, "share").apply { mkdirs() }
+                    val f = java.io.File(dir, (name.ifBlank { "drug" }).take(40) + ".png")
+                    f.writeBytes(android.util.Base64.decode(b64, android.util.Base64.DEFAULT))
+                    val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.files", f)
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "image/png"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(send, "مشاركة الدوا"))
+                } catch (e: Exception) {
+                    Toast.makeText(this@MainActivity, "ما قدرتش أشارك: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
+        // النسخ الاحتياطي التلقائي في فولدر يختاره المستخدم
+        @JavascriptInterface
+        fun pickBackupDir() { runOnUiThread { pickDir.launch(null) } }
+
+        @JavascriptInterface
+        fun backupDirName(): String {
+            val u = prefs.getString("bkdir", null) ?: return ""
+            return try {
+                val tree = Uri.parse(u)
+                val id = DocumentsContract.getTreeDocumentId(tree)
+                id.substringAfter(':', id).ifBlank { "الفولدر" }
+            } catch (e: Exception) { "" }
+        }
+
+        @JavascriptInterface
+        fun autoBackup(name: String, content: String): Boolean {
+            val u = prefs.getString("bkdir", null) ?: return false
+            return try {
+                val tree = Uri.parse(u)
+                val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+                val doc = DocumentsContract.createDocument(contentResolver, parent, "application/json", name) ?: return false
+                contentResolver.openOutputStream(doc, "wt")?.use { it.write(content.toByteArray(Charsets.UTF_8)) }
+                true
+            } catch (e: Exception) { false }
+        }
+
         @JavascriptInterface
         fun scan() {
             runOnUiThread { startScan() }
@@ -119,6 +192,20 @@ class MainActivity : ComponentActivity() {
     }
 
     private val pool = Executors.newFixedThreadPool(4)
+    private val prefs by lazy { getSharedPreferences("gtin", MODE_PRIVATE) }
+    private val pickDir = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            try {
+                contentResolver.takePersistableUriPermission(
+                    uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+                prefs.edit().putString("bkdir", uri.toString()).apply()
+                web.evaluateJavascript("window.onBackupDir && window.onBackupDir()", null)
+            } catch (e: Exception) {
+                Toast.makeText(this, "ما قدرتش آخد صلاحية الفولدر", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
     private fun parseDetails(html: String): JSONObject {
         val out = JSONObject()

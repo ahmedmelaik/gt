@@ -79,6 +79,14 @@ header{padding:22px 0 8px}
 .top p{margin:0;font-size:13px;color:var(--mute)}
 .ib{width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--field);cursor:pointer;flex:none}
 .ib svg{width:22px;height:22px}
+.top{gap:8px}.top .ib{width:42px;height:42px}
+.top h1{white-space:nowrap}
+@media(max-width:460px){.top p{display:none}.top svg.mini{width:36px;height:36px}.top h1{font-size:20px}}
+.ib{position:relative}.bdg{position:absolute;top:-2px;inset-inline-end:-2px;min-width:20px;height:20px;border-radius:10px;background:var(--cor);color:#fff;font:700 11px/20px R;font-style:normal;padding:0 5px;text-align:center}
+#updI.spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.upn{margin-top:12px;border-radius:22px;padding:12px 16px;background:var(--acc);color:var(--accInk);display:flex;align-items:center;gap:10px;font-size:14px}
+.upn b{flex:1}.upn a{background:#111;color:#fff;border-radius:18px;padding:8px 14px;text-decoration:none;font-weight:500}
+[data-mode=light] .upn a{background:#fff;color:var(--pur)}
 [data-mode=light] .ib{background:#fff;box-shadow:0 4px 14px #7c5cfc1f}
 .ib:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .sbox{position:relative;margin-top:16px}
@@ -92,10 +100,13 @@ header{padding:22px 0 8px}
  <div class="top">
   <svg class="mini" viewBox="20 20 68 68" aria-hidden="true"><rect x="20" y="20" width="68" height="68" rx="20" fill="#1B1B1D"/><g transform="rotate(-40 54 54)"><path d="M38 42H54V66H38A12 12 0 0 1 38 42Z" fill="#F6C94C"/><path d="M54 42H70A12 12 0 0 1 70 66H54Z" fill="#CFDD7F"/><path fill="#1B1B1D" d="M59 47h2.4v14H59zM63.4 47h1.2v14h-1.2zM66.4 47H69v14h-2.6zM70.8 47H72v14h-1.2z"/></g></svg>
   <div class="t"><h1>دليل الأدوية</h1><p>ابحث بالاسم أو الـ GTIN أو المادة الفعالة</p></div>
+  <button class="ib" id="histB" aria-label="سجل المسح والانتهاء"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><i id="histN" class="bdg" hidden></i></button>
+  <button class="ib" id="updI" aria-label="تحديث الأسعار"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L3 9"/><path d="M3 4v5h5M4 13a8 8 0 0 0 14.6 4.5L21 15"/><path d="M21 20v-5h-5"/></svg></button>
   <button class="ib" id="mode" aria-label="تغيير الوضع الليلي والنهاري"></button>
  </div>
  <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
  <input id="q" type="search" placeholder="مثال: humulin أو panadol" autocomplete="off"></div>
+ <div id="upn"></div>
 </header>
 
 <!-- ===== Summary ===== -->
@@ -106,9 +117,9 @@ header{padding:22px 0 8px}
 .sum small{display:block;font-size:13px;opacity:.75}
 .sum b{display:block;font-size:30px;line-height:1.1;font-weight:700;margin:2px 0}
 .sum p{margin:0;font-size:13px;opacity:.8}
-#upd{margin-top:12px;height:40px;border-radius:20px;border:0;padding:0 16px;font-size:14px;font-weight:500;cursor:pointer;background:#111;color:#fff}
-[data-mode=light] #upd{background:#fff;color:var(--navy)}
-#upd:disabled{opacity:.6}
+#auto{margin-top:12px;height:40px;border-radius:20px;border:0;padding:0 16px;font-size:14px;font-weight:500;cursor:pointer;background:#111;color:#fff}
+[data-mode=light] #auto{background:#fff;color:var(--navy)}
+#auto:disabled{opacity:.6}
 .us{margin-top:6px!important;font-size:12.5px!important}
 .chg{margin-top:12px;border-radius:22px;padding:14px 16px;background:var(--card);font-size:14px}
 [data-mode=light] .chg{box-shadow:0 8px 24px #7c5cfc12}
@@ -121,7 +132,7 @@ header{padding:22px 0 8px}
 [data-mode=light] .ring2 .tr{stroke:#ffffff26}[data-mode=light] .ring2 .fg{stroke:#B89BFF}
 </style>
 <section class="w"><div class="sum" id="sum" role="button" tabindex="0" aria-label="اعرض الأصناف اللي لسه ما اتوفّقتش">
- <div class="tx"><small>أصنافك من رصد</small><b id="sN">0</b><p id="sP"></p><button id="upd" type="button">تحديث الأسعار</button><p id="uS" class="us"></p></div>
+ <div class="tx"><small>أصنافك من رصد</small><b id="sN">0</b><p id="sP"></p><p id="sL" class="us"></p><button id="auto" type="button">توفيق تلقائي</button></div>
  <div class="ring2"><svg viewBox="0 0 76 76"><circle class="tr" cx="38" cy="38" r="32" fill="none" stroke-width="7"/><circle class="fg" id="sR" cx="38" cy="38" r="32" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201"/></svg><span id="sV">0%</span></div>
 </div><div id="chg"></div></section>
 
@@ -133,8 +144,22 @@ main{padding-bottom:120px}
 [data-mode=light] .sum.on{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--pur)}
 .sum small::after{content:" · اضغط لعرض غير الموفّق";opacity:.8}
 .sum.on small::after{content:" · بيعرض غير الموفّق بس"}
-.flt{display:flex;gap:8px;margin-bottom:10px}
-.flt button{flex:1;height:44px;border-radius:22px;border:0;background:var(--field);cursor:pointer;font-size:14px;font-weight:500}
+.flt{display:flex;gap:8px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}.flt::-webkit-scrollbar{display:none}
+.flt i{font-style:normal;opacity:.8}
+.c .bt .mono{flex:none}.c .bt .tag{min-width:0;flex:0 1 auto}
+#hdlg .btns button{background:var(--field);color:var(--ink)}#hdlg .btns button.pri{background:var(--acc);color:var(--accInk)}
+.mst{margin:0 0 12px}.mst h4{margin:0 0 6px;font-size:14px;color:var(--mute);font-weight:500}
+.mst div{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;direction:ltr}
+.mst button{flex:none;height:40px;border-radius:20px;border:0;padding:0 14px;background:var(--field);cursor:pointer;font-size:13px;font-weight:500;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-mode=light] .mst button{background:#fff;box-shadow:0 4px 12px #7c5cfc12}
+.c{opacity:0;transform:translateY(14px) scale(.98);transition:opacity .35s,transform .35s cubic-bezier(.2,.9,.3,1)}
+.c.in{opacity:1;transform:none}
+.star{width:34px;height:34px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;color:#0006;flex:none;padding:0}
+.star svg{width:22px;height:22px}.star.on{color:#111}
+[data-mode=light] .star{color:#C9C4DE}[data-mode=light] .star.on{color:#F6B100}
+.auto{font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;background:#111;color:var(--yel);white-space:nowrap}
+[data-mode=light] .auto{background:#FFF2DB;color:#C27803}
+.flt button{flex:none;padding:0 16px;height:44px;border-radius:22px;border:0;background:var(--field);cursor:pointer;font-size:14px;font-weight:500}
 .flt button.on{background:var(--acc);color:var(--accInk)}
 [data-mode=light] .flt button{background:#fff;box-shadow:0 4px 12px #7c5cfc12}
 [data-mode=light] .flt button.on{background:var(--pur);color:#fff}
@@ -207,7 +232,8 @@ label.up input{display:none}
 </style>
 <main class="w">
  <div class="lh"><h2>أدويتك</h2><span id="count"></span></div>
- <div class="flt" id="flt"><button data-f="all">الكل</button><button data-f="un">غير موفّق</button><button data-f="ok">موفّق</button></div>
+ <div class="flt" id="flt"><button data-f="all">الكل</button><button data-f="un">غير موفّق</button><button data-f="ok">موفّق</button><button data-f="rv">للمراجعة <i id="rvN"></i></button><button data-f="fav">★ المفضلة</button></div>
+ <div id="most"></div>
  <div class="az" id="az"></div>
  <div id="list"></div>
  <footer>
@@ -218,6 +244,7 @@ label.up input{display:none}
    <h3>نسخة احتياطية للربط</h3>
    <p>صدّر المواد الفعالة والأوصاف والأصناف اللي ضفتها، وادمجها على أي جهاز تاني.</p>
    <div class="bkb"><button id="exp" type="button">تصدير ملف</button><label class="bkl">استيراد ودمج<input type="file" id="imp" accept=".json,application/json"></label></div>
+   <div class="bset"><button id="bdir" type="button">نسخ تلقائي أسبوعي…</button><button id="bnow" type="button" hidden>انسخ دلوقتي</button></div>
    <div id="bst"></div>
   </div>
  </footer>
@@ -283,8 +310,9 @@ dialog::backdrop{background:#000a}
 </style>
 <dialog id="dlg"><div class="sh-in">
  <div class="grab"></div>
- <div id="dn"></div>
+ <div class="dtop"><div id="dn"></div><button class="star" id="dstar" aria-label="مفضلة"></button></div>
  <div id="dpr" hidden></div>
+ <div id="dauto" hidden>اتوفّق تلقائي — راجع المادة والوصف، وبعدين اضغط "تم" أو "التالي" عشان يتأكد.</div>
  <div id="si" class="si" hidden></div>
  <label class="fl" id="newl" hidden>الدوا ده مش في القايمة، اكتب اسمه عشان يتضاف<input id="dnew" dir="ltr" placeholder="اسم الدوا"></label>
  <div id="qr"></div>
@@ -294,9 +322,37 @@ dialog::backdrop{background:#000a}
  <div id="alts"></div>
  <label class="fl">الوصف (العبوة، عدد الحبات…)<input id="dd" placeholder="مثال: 30 قرص، شريط"></label>
  <div class="lk" id="lk"></div>
- <div class="btns"><button id="dcopy">نسخ الرقم</button><button id="dclose" class="pri">تم</button></div>
+ <div class="btns"><button id="dshare">مشاركة</button><button id="dcopy">نسخ الرقم</button></div>
+ <div class="btns" style="margin-top:10px"><button id="dclose">تم</button><button id="dnext" class="pri">التالي ←</button></div>
 </div></dialog>
 
+<style>
+#toast{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;bottom:100px;transform:translateY(30px);opacity:0;pointer-events:none;z-index:60;background:#111;color:#fff;border-radius:22px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:12px;font-size:14px;max-width:92vw;box-shadow:0 10px 30px #0007;transition:.25s}
+#toast.on{opacity:1;transform:none;pointer-events:auto}
+#toast span{flex:1;line-height:1.4}#toast button{flex:none}
+#toast button{border:0;background:var(--yel);color:#111;border-radius:16px;height:36px;padding:0 14px;font-weight:700;cursor:pointer}
+[data-mode=light] #toast{background:var(--navy)}[data-mode=light] #toast button{background:#B89BFF;color:#111}
+#hdlg{background:var(--bg2);color:var(--ink)}
+#hdlg h2{margin:0 0 4px;font-size:20px}#hdlg h3{font-size:15px;margin:18px 0 8px;color:var(--mute);font-weight:500}
+.hl{list-style:none;margin:0;padding:0}
+.hl li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--field);margin-bottom:8px;cursor:pointer}
+.hl li .nm{flex:1;direction:ltr;text-align:left;font-weight:500}
+.hl li small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.ex{font-size:13px;font-weight:700;padding:4px 10px;border-radius:12px;white-space:nowrap;direction:ltr}
+.ex.bad{background:#E0475F;color:#fff}.ex.soon{background:var(--yel);color:#111}.ex.ok{background:var(--line);color:var(--ink)}
+.dtop{display:flex;align-items:flex-start;gap:10px}.dtop #dn{flex:1}
+#dauto{margin-top:10px;border-radius:16px;padding:8px 12px;background:#ffffff8c;font-size:13px}
+[data-mode=light] #dauto{background:#FFF2DB}
+.dif{float:right;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;margin-left:6px}
+.dif.up{background:#E0475F22;color:#B3243B}.dif.dn{background:#18A57B22;color:#0E7A59}.dif.eq{background:#0000001a}
+.bset{display:flex;gap:10px;margin-top:10px}.bset button{flex:1;height:46px;border-radius:23px;border:0;cursor:pointer;background:var(--field);color:var(--ink);font-size:14px}
+</style>
+<div id="toast"><span id="tmsg"></span><button id="tact" hidden></button></div>
+<dialog id="hdlg"><div class="sh-in"><div class="grab"></div>
+ <h2>سجل المسح</h2><div class="hint">الأصناف اللي مسحتها بالكاميرا وتواريخ انتهائها</div>
+ <div id="hexp"></div><h3>آخر المسح</h3><ul class="hl" id="hlist"></ul>
+ <div class="btns"><button id="hclr">مسح السجل</button><button id="hclose" class="pri">تم</button></div>
+</div></dialog>
 <script src="xlsx.full.min.js"></script>
 <script src="qrcode.min.js"></script>
 <script>
@@ -308,6 +364,19 @@ let D=BASE,N={},A={},I={};
 try{const s=localStorage.getItem('gtin-data');if(s)D=JSON.parse(s)}catch(e){}
 try{N=JSON.parse(localStorage.getItem('gtin-notes')||'{}');A=JSON.parse(localStorage.getItem('gtin-active')||'{}');I=JSON.parse(localStorage.getItem('gtin-sfid')||'{}')}catch(e){}
 const saveI=()=>{try{localStorage.setItem('gtin-sfid',JSON.stringify(I))}catch(e){}};
+const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let Z=new Set(LS('gtin-review',[])),F=new Set(LS('gtin-fav',[])),U=LS('gtin-use',{}),H=LS('gtin-scans',[]),PU=LS('gtin-pu',null),UNDO=[];
+function saveAll(){SV('gtin-notes',N);SV('gtin-active',A);SV('gtin-sfid',I);SV('gtin-review',[...Z]);SV('gtin-fav',[...F])}
+/* ---- toast ---- */
+let tT=0;function toast(msg,act,fn,ms){const t=$('toast'),b=$('tact');$('tmsg').textContent=msg;b.hidden=!act;if(act){b.textContent=act;b.onclick=()=>{t.classList.remove('on');fn()}}
+ t.classList.add('on');clearTimeout(tT);if(ms!==0)tT=setTimeout(()=>t.classList.remove('on'),ms||4500)}
+/* ---- undo ---- */
+const snap=g=>({g,a:A[g],n:N[g],i:I[g],z:Z.has(g)});
+function pushUndo(list,label){if(list.length){UNDO.push(list);if(UNDO.length>30)UNDO.shift();toast(label,'تراجع',undo)}}
+function undo(){const L=UNDO.pop();if(!L)return;for(const s of L){
+  s.a?A[s.g]=s.a:delete A[s.g];s.n?N[s.g]=s.n:delete N[s.g];s.i?I[s.g]=s.i:delete I[s.g];s.z?Z.add(s.g):Z.delete(s.g)}
+ saveAll();idx=D.map(mk);run();toast(L.length>1?`اترجع ${L.length} صنف`:'اترجع الاختيار')}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).toLowerCase().replace(/[-_.,/()]+/g,' ');
 const mk=r=>norm(r[1])+' '+r[0]+' '+norm(N[r[0]]||'')+' '+norm(A[r[0]]||'');
@@ -319,6 +388,30 @@ const PILL='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 3.5a5 5 0
 const COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>';
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
 const q=$('q'),list=$('list'),cnt=$('count');
+const IC={
+ tab:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/></svg>',
+ cap:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 3.5a5 5 0 0 1 7.07 0 5 5 0 0 1 0 7.07l-5 5a5 5 0 0 1-7.07-7.07zm-3.6 6.4a3 3 0 0 0 4.24 4.24L11.6 11.7 7.4 7.4z" transform="translate(2.3 2.3)"/></svg>',
+ syr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 2h6v3H9zM8 5h8l1 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8z"/><path d="M7 12h10"/></svg>',
+ tube:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4v3h-4zM7 5h10l-1 14-4 3-4-3z"/><path d="M8 10h8"/></svg>',
+ inj:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M20 4l-3 3M14 6l4 4-9 9H5v-4z"/><path d="M10 10l2 2M8 12l2 2"/></svg>',
+ drop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>',
+ spray:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 9h6v12H9zM10 5h4v4h-4zM12 5V3h3"/><path d="M18 4h.01M20 6h.01M18 8h.01" stroke-linecap="round" stroke-width="2.6"/></svg>',
+ sach:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="M5 7h14M5 17h14M9 12h6" stroke-dasharray="2 2"/></svg>',
+ supp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2c3 0 5 4 5 9v9H7v-9c0-5 2-9 5-9z"/></svg>'};
+function iconFor(f){f=String(f||'').toLowerCase();
+ if(/inject|infusion|pen|vial|syringe|ampoule|cartridge/.test(f))return IC.inj;
+ if(/eye|ear|nose|nasal drop|drops/.test(f))return IC.drop;
+ if(/spray|inhal|aerosol|nebul/.test(f))return IC.spray;
+ if(/cream|ointment|gel|paste|lotion|emulsion|cutaneous|shampoo|foam/.test(f))return IC.tube;
+ if(/syrup|suspension|solution|liquid|elixir|mixture|emulsion|enema/.test(f))return IC.syr;
+ if(/sachet|powder|granule/.test(f))return IC.sach;
+ if(/suppos|pessar|ovule/.test(f))return IC.supp;
+ if(/capsule/.test(f))return IC.cap;
+ if(/tablet|caplet|lozenge/.test(f))return IC.tab;
+ return IC.cap}
+let SID=new Map();
+const formOf=g=>{const r=I[g]&&SID.get(I[g]);if(r)return r[3];const n=N[g];return n?(parts(n).rest.split(' · ')[0]||''):''};
+const STAR='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
 const PR=/\s*·?\s*([\d.,]+)\s*ر\.س\s*$/;
 const price=n=>{const m=n&&String(n).match(PR);return m?m[1]:''};
 const noPrice=n=>String(n).replace(PR,'');
@@ -352,13 +445,20 @@ function hl(t,ws){let s=esc(t);for(const w of ws){if(!w)continue;const re=new Re
 let fS='all',fL='';
 const letter=n=>{const c=String(n).trim().charAt(0).toUpperCase();return /[A-Z]/.test(c)?c:'#'};
 function run(){const ws=words();hits=[];D.forEach((r,i)=>{
-  if(fS==='un'&&A[r[0]])return;if(fS==='ok'&&!A[r[0]])return;if(fL&&letter(r[1])!==fL)return;
+  if(fS==='un'&&A[r[0]])return;if(fS==='ok'&&!A[r[0]])return;if(fS==='rv'&&!Z.has(r[0]))return;if(fS==='fav'&&!F.has(r[0]))return;if(fL&&letter(r[1])!==fL)return;
   if(ws.every(w=>idx[i].includes(w)))hits.push(r)});
+ if(!ws.length&&fS==='all'&&!fL&&F.size)hits.sort((a,b)=>F.has(b[0])-F.has(a[0]));
+ $('rvN').textContent=Z.size?'('+Z.size+')':'';most(!ws.length&&fS==='all'&&!fL);
  const filtered=ws.length||fS!=='all'||fL;
  cnt.textContent=filtered?hits.length.toLocaleString('en')+' من '+D.length.toLocaleString('en'):D.length.toLocaleString('en')+' صنف';
  for(const b of document.querySelectorAll('#flt button'))b.classList.toggle('on',b.dataset.f===fS);
  $('sum').classList.toggle('on',fS==='un');azBar();render(ws);summary()}
-function azBar(){const pool=D.filter(r=>fS==='all'||(fS==='un'?!A[r[0]]:!!A[r[0]]));const cnt={};for(const r of pool){const l=letter(r[1]);cnt[l]=(cnt[l]||0)+1}
+function most(show){const el=$('most');const top=Object.entries(U).filter(([g,c])=>c>1&&D.some(r=>r[0]===g)).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ if(!show||!top.length){el.innerHTML='';return}
+ el.innerHTML='<div class="mst"><h4>الأكثر استخدامًا</h4><div>'+top.map(([g])=>`<button data-g="${esc(g)}">${esc((D.find(r=>r[0]===g)||[,g])[1])}</button>`).join('')+'</div></div>'}
+$('most').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openQR(b.dataset.g,null,COLS[1])});
+const inF=r=>fS==='all'||(fS==='un'?!A[r[0]]:fS==='ok'?!!A[r[0]]:fS==='rv'?Z.has(r[0]):F.has(r[0]));
+function azBar(){const pool=D.filter(inF);const cnt={};for(const r of pool){const l=letter(r[1]);cnt[l]=(cnt[l]||0)+1}
  const L=Object.keys(cnt).sort((a,b)=>a==='#'?1:b==='#'?-1:a.localeCompare(b));
  $('az').innerHTML=(fL?'<button class="x" data-l="">كل الحروف ✕</button>':'')+L.map(l=>`<button data-l="${l}" class="${l===fL?'on':''}" title="${cnt[l]}">${l}</button>`).join('')}
 $('flt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fS=b.dataset.f;shown=40;run()});
@@ -369,16 +469,19 @@ $('sum').addEventListener('click',e=>{if(e.target.closest('#upd'))return;toggleU
 $('sum').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.target.closest('#upd'))toggleUn()});
 function render(ws){
  list.innerHTML=hits.length?hits.slice(0,shown).map((r,i)=>{const t=TILES[i%5],a=A[r[0]],n=N[r[0]];
- return `<div class="c" data-g="${esc(r[0])}" style="background:${COLS[i%4]}"><div class="ic" style="background:${t[0]};color:${t[1]}">${PILL}</div><div class="bd">
+ return `<div class="c" data-g="${esc(r[0])}" style="background:${COLS[i%4]}"><div class="ic" style="background:${t[0]};color:${t[1]}">${iconFor(formOf(r[0]))}</div><div class="bd">
  <div class="hd"><div class="n">${hl(r[1],ws)}${n&&parts(n).st?` <span class="stg">${esc(parts(n).st)}</span>`:''}</div>${price(n)?`<span class="pr"><b>${esc(fmtP(price(n)))}</b><i>ر.س</i></span>`:''}<button class="cp" data-c="${esc(r[0])}" aria-label="نسخ">${COPY}</button></div>
  ${n&&parts(n).rest?`<div class="d">${hl(parts(n).rest,ws)}</div>`:''}
- <div class="bt"><span class="mono">${hl(r[0],ws)}</span>${price(n)?`<span class="pr pr2"><b>${esc(fmtP(price(n)))}</b><i>ر.س</i></span>`:''}${a?`<span class="tag">${hl(a,ws)}</span>`:''}</div></div></div>`}).join('')
+ <div class="bt"><span class="mono">${hl(r[0],ws)}</span>${price(n)?`<span class="pr pr2"><b>${esc(fmtP(price(n)))}</b><i>ر.س</i></span>`:''}${a?`<span class="tag">${hl(a,ws)}</span>`:''}${Z.has(r[0])?'<span class="auto">تلقائي</span>':''}<button class="star${F.has(r[0])?' on':''}" data-s="${esc(r[0])}" aria-label="مفضلة">${STAR}</button></div></div></div>`}).join('')
  +(hits.length>shown?`<button class="more" id="more">عرض المزيد (${hits.length-shown})</button>`:'')
- :'<div class="empty">مفيش نتايج. جرّب جزء تاني من الاسم أو امسح العلبة.</div>';
+ :'<div class="empty">'+(fS==='rv'?'مفيش أصناف للمراجعة.':fS==='fav'?'مفيش مفضلة لسه. اضغط على النجمة في أي صنف.':'مفيش نتايج. جرّب جزء تاني من الاسم أو امسح العلبة.')+'</div>';
+ for(const c of list.querySelectorAll('.c'))io?io.observe(c):c.classList.add('in');
 }
+const io=('IntersectionObserver' in window)&&!matchMedia('(prefers-reduced-motion:reduce)').matches?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{rootMargin:'0px 0px -20px 0px'}):null;
 q.addEventListener('input',()=>{shown=40;run()});
 list.addEventListener('click',async e=>{
  if(e.target.closest('#more')){shown+=80;render(words());return}
+ const st=e.target.closest('.star');if(st){e.stopPropagation();const g=st.dataset.s;F.has(g)?F.delete(g):F.add(g);st.classList.toggle('on');saveAll();return}
  const b=e.target.closest('.cp');
  if(b){e.stopPropagation();try{await navigator.clipboard.writeText(b.dataset.c);b.innerHTML=CHECK;b.classList.add('ok')}catch(err){}
   setTimeout(()=>{b.innerHTML=COPY;b.classList.remove('ok')},1300);return}
@@ -393,7 +496,9 @@ function links(){const a=da.value.trim(),t=a||brand(curName),e=encodeURIComponen
  ['الجرعات (DailyMed)','https://dailymed.nlm.nih.gov/dailymed/search.cfm?query='+e(t),1]];
  $('lk').innerHTML=L.map(([x,u,on])=>`<a href="${esc(u)}" target="_blank" rel="noopener"${on?'':' class="off"'}>${x}</a>`).join('')}
 da.addEventListener('input',()=>{links();sug()});
-function openQR(g,scan,col){cur=g;const r=D.find(x=>x[0]===g);
+let before=null,confirmF=false,curCol='';
+function openQR(g,scan,col){cur=g;curCol=col||'var(--cor)';const r=D.find(x=>x[0]===g);before=snap(g);U[g]=(U[g]||0)+1;SV('gtin-use',U);
+ $('dauto').hidden=!Z.has(g);$('dstar').innerHTML=STAR;$('dstar').classList.toggle('on',F.has(g));
  dlg.style.setProperty('--sheet',col||'var(--cor)');
  $('si').hidden=!scan;if(scan)$('si').innerHTML=scanInfo(scan);
  $('newl').hidden=!!r;$('dnew').value='';
@@ -403,14 +508,26 @@ function openQR(g,scan,col){cur=g;const r=D.find(x=>x[0]===g);
  links();sug();if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 function showPrice(n){const p=price(n),el=$('dpr');el.hidden=!p;if(p)el.innerHTML=`<b>${esc(fmtP(p))}</b><i>ر.س</i>`}
 dd.addEventListener('input',()=>showPrice(dd.value));
-function saveNote(){const nn=$('dnew').value.trim();
+function saveNote(){const nn=$('dnew').value.trim();const pre=before;
  if(nn&&!D.some(x=>x[0]===cur)){D.push([cur,nn]);D.sort((a,b)=>a[1].localeCompare(b[1]));try{localStorage.setItem('gtin-data',JSON.stringify(D))}catch(e){}}
  const av=da.value.trim();if(av)A[cur]=av;else delete A[cur];
  const v=dd.value.trim();if(v)N[cur]=v;else delete N[cur];
- try{localStorage.setItem('gtin-notes',JSON.stringify(N));localStorage.setItem('gtin-active',JSON.stringify(A))}catch(e){}
- idx=D.map(mk);run()}
-$('dclose').addEventListener('click',()=>dlg.close());
-dlg.addEventListener('close',saveNote);
+ if(confirmF)Z.delete(cur);
+ saveAll();idx=D.map(mk);
+ if(pre&&(pre.a!==A[cur]||pre.n!==N[cur]||pre.i!==I[cur]||pre.z!==Z.has(cur))){UNDO.push([pre]);if(UNDO.length>30)UNDO.shift();
+  if(pre.a!==A[cur]||pre.n!==N[cur])toast('اتحفظ '+(curName||cur),'تراجع',undo)}
+ before=snap(cur);run()}
+$('dclose').addEventListener('click',()=>{confirmF=true;dlg.close()});
+dlg.addEventListener('close',()=>{saveNote();confirmF=false});
+$('dstar').addEventListener('click',()=>{F.has(cur)?F.delete(cur):F.add(cur);$('dstar').classList.toggle('on',F.has(cur));saveAll()});
+$('dnext').addEventListener('click',()=>{let i=hits.findIndex(r=>r[0]===cur);const nx=(i<0?hits.find(r=>r[0]!==cur):hits[i+1]);
+ const ni=nx?hits.indexOf(nx):0;confirmF=true;saveNote();confirmF=false;
+ if(nx)openQR(nx[0],null,COLS[ni%4]);else{toast('ده كان آخر صنف في القايمة');dlg.close()}});
+/* swipe down to close */
+function swipe(d){let y0=null,dy=0;d.addEventListener('touchstart',e=>{if(d.scrollTop<=0){y0=e.touches[0].clientY;dy=0}else y0=null},{passive:true});
+ d.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>0){d.style.transform=`translateY(${dy}px)`;d.style.transition='none'}},{passive:true});
+ d.addEventListener('touchend',()=>{if(y0===null)return;d.style.transition='transform .25s';if(dy>120){d.style.transform='translateY(100%)';setTimeout(()=>{d.close();d.style.transform='';d.style.transition=''},200)}else d.style.transform='';y0=null})}
+swipe(dlg);
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $('dcopy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(cur);b.textContent='اتنسخ ✓'}catch(err){b.textContent=cur}setTimeout(()=>b.textContent='نسخ الرقم',1400)});
 
@@ -422,6 +539,23 @@ fetch('links.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;let c=0;
  const have=new Set(D.map(r=>r[0]));for(const r of j.added||[])if(r&&r[0]&&!have.has(r[0])){D.push([String(r[0]),String(r[1]||'')]);c++}
  if(c){D.sort((a,b)=>a[1].localeCompare(b[1]));idx=D.map(mk);run()}}).catch(()=>{});
 
+/* ---- توفيق تلقائي ---- */
+const nums=s=>(String(s).match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+function autoMatch(){if(!S.length){toast('قايمة الهيئة لسه بتتحمّل');return}
+ const by=new Map();for(const r of S){const b=brand(r[1]).toUpperCase();if(!by.has(b))by.set(b,[]);by.get(b).push(r)}
+ const undoL=[];let nA=0,nN=0;
+ for(const[g,n]of D){if(A[g])continue;let c=by.get(brand(n).toUpperCase())||[];if(!c.length)continue;
+  const ns=new Set(nums(String(n).replace(/^\S+/,'')));
+  if(ns.size){const c2=c.filter(r=>{const s=nums(r[2]);return s.length&&s.every(x=>ns.has(x))});if(!c2.length)continue;c=c2}
+  const scis=new Set(c.map(r=>r[0]));if(scis.size!==1)continue;
+  undoL.push(snap(g));A[g]=c[0][0];Z.add(g);nA++;
+  const keys=new Set(c.map(r=>[r[2],r[3],r[7],r[8],r[9]].join('|')));
+  if(c.length===1||keys.size===1){N[g]=c[0][1]+' — '+pdesc(c[0]);I[g]=c[0][5];nN++}}
+ if(!nA){toast('مفيش أصناف تانية ينفع تتوفّق تلقائي');return}
+ saveAll();idx=D.map(mk);fS='rv';shown=40;run();
+ pushUndo(undoL,`اتوفّق ${nA} صنف تلقائي (${nN} بالوصف) — راجعهم`)}
+$('auto').addEventListener('click',e=>{e.stopPropagation();autoMatch()});
+
 /* ---- تحديث الأسعار ---- */
 function matchId(g){if(I[g])return I[g];const n=N[g];if(!n||!S.length)return '';const k=noPrice(n);
  const r=S.find(r=>noPrice(r[1]+' — '+pdesc(r))===k);if(r){I[g]=r[5];return r[5]}return ''}
@@ -431,23 +565,28 @@ window.onFetched=function(rid,d){const f=pend[rid];if(f){delete pend[rid];f(d)}}
 function fetchDetails(id){return new Promise(res=>{const rid=++reqN;pend[rid]=res;
  Android.fetchDetails(rid,'https://www.sfda.gov.sa/en/details_data?nid=17582&id='+encodeURIComponent(id));
  setTimeout(()=>{if(pend[rid]){delete pend[rid];res(null)}},45000)})}
-$('upd').addEventListener('click',async()=>{const b=$('upd'),us=$('uS');b.disabled=true;$('chg').innerHTML='';
+function lastUpd(){const el=$('sL');if(!PU){el.textContent='';return}const d=new Date(PU.t);
+ el.textContent=`آخر تحديث أسعار: ${d.getDate()}/${d.getMonth()+1} · ${PU.changed} سعر اتغير من ${PU.total}`}
+let busy=false;
+$('updI').addEventListener('click',async()=>{if(busy)return;busy=true;const b=$('updI');b.classList.add('spin');$('chg').innerHTML='';
  const gs=Object.keys(N).filter(g=>price(N[g]));const jobs=gs.map(g=>[g,matchId(g)]).filter(x=>x[1]);saveI();
  const changes=[];let done=0,fail=0;const live=!!(window.Android&&Android.fetchDetails);
  const apply=(g,np)=>{const op=price(N[g]);if(np&&fmtP(np)!==fmtP(op)){changes.push([g,op,np]);setPrice(g,fmtP(np))}};
- if(live){let i=0;const worker=async()=>{while(i<jobs.length){const [g,id]=jobs[i++];const d=await fetchDetails(id);
-   if(d&&d.Price)apply(g,d.Price);else fail++;done++;us.textContent=`بيحدّث من موقع الهيئة… ${done}/${jobs.length}`}};
+ if(live){toast(`بيحدّث الأسعار من موقع الهيئة… 0/${jobs.length}`,null,null,0);let i=0;
+  const worker=async()=>{while(i<jobs.length){const [g,id]=jobs[i++];const d=await fetchDetails(id);
+   if(d&&d.Price)apply(g,d.Price);else fail++;done++;$('tmsg').textContent=`بيحدّث الأسعار من موقع الهيئة… ${done}/${jobs.length}`}};
   await Promise.all([worker(),worker(),worker(),worker()])}
- else{for(const[g,id]of jobs){const r=S.find(x=>x[5]===id);if(r&&r[4])apply(g,r[4])}}
- try{localStorage.setItem('gtin-notes',JSON.stringify(N))}catch(e){}idx=D.map(mk);run();
- us.textContent=(live?'اتحدّث من موقع الهيئة الآن':'اتحدّث من قايمة الهيئة اللي جوه التطبيق')+` — ${jobs.length} صنف، ${changes.length} سعر اتغير`+(fail?`، ${fail} ما ردّش`:'')+(gs.length>jobs.length?`، ${gs.length-jobs.length} مش لاقي لهم مطابقة`:'');
+ else{for(const[g,id]of jobs){const r=SID.get(id);if(r&&r[4])apply(g,r[4])}}
+ saveAll();idx=D.map(mk);PU={t:Date.now(),changed:changes.length,total:jobs.length};SV('gtin-pu',PU);lastUpd();run();
+ toast((live?'اتحدّثت الأسعار':'اتحدّثت من القايمة اللي جوه التطبيق')+` — ${changes.length} سعر اتغير`+(fail?`، ${fail} ما ردّش`:''));
  if(changes.length){const nm=g=>(D.find(r=>r[0]===g)||[,g])[1];
   $('chg').innerHTML=`<div class="chg"><h3>الأسعار اللي اتغيرت (${changes.length})</h3><ul>`+changes.map(([g,o,n])=>`<li><span>${esc(nm(g))}</span><span><s>${esc(fmtP(o))}</s> → <b class="${parseFloat(n)>parseFloat(o)?'up':'dn'}">${esc(fmtP(n))}</b></span></li>`).join('')+'</ul></div>'}
- b.disabled=false});
+ b.classList.remove('spin');busy=false});
+lastUpd();
 
 /* ---- SFDA ---- */
 let S=[],SCI=[],AL=[];
-fetch('sfda.json').then(r=>r.ok?r.json():[]).then(d=>{S=d||[];SCI=[...new Set(S.map(r=>r[0]).filter(Boolean))];$('sf').textContent=S.length.toLocaleString('en');if(dlg.open)sug()}).catch(()=>{});
+fetch('sfda.json').then(r=>r.ok?r.json():[]).then(d=>{S=d||[];SCI=[...new Set(S.map(r=>r[0]).filter(Boolean))];SID=new Map(S.map(r=>[r[5],r]));run();$('sf').textContent=S.length.toLocaleString('en');if(dlg.open)sug()}).catch(()=>{});
 function sug(){const box=$('sug'),hd=$('sugh');
  if(!S.length){hd.textContent='';box.innerHTML='';alts();return}
  const v=da.value.trim().toUpperCase(),ws=v.split(/\s+/).filter(Boolean),b=brand(curName).toUpperCase();
@@ -463,8 +602,10 @@ function alts(){const el=$('alts'),v=da.value.trim().toUpperCase();
  if(!v||!S.length){el.innerHTML='';return}
  const b=brand(curName).toUpperCase(),own=r=>b&&r[1].toUpperCase().startsWith(b);
  const m=S.filter(r=>r[0].toUpperCase()===v);if(!m.length){el.innerHTML='';return}
- m.sort((x,y)=>own(y)-own(x));AL=m.slice(0,120);
- el.innerHTML=`<h3>المسجّل بنفس المادة (${m.length})</h3><div class="hint">اضغط على الصنف المطابق عشان يتسجل وصفه</div><ul>`+AL.map((r,i)=>`<li data-i="${i}" class="${own(r)?'me':''}">${esc(r[1])}<small>${esc(pdesc(r))}</small>${(r[12]||r[13])?`<small>${esc([r[12],r[13]].filter(Boolean).join(' · '))}</small>`:''}</li>`).join('')+'</ul>'}
+ const pv=r=>{const v=parseFloat(r[4]);return isNaN(v)?1e9:v};m.sort((x,y)=>pv(x)-pv(y));AL=m.slice(0,150);
+ const cp=parseFloat(price(dd.value)||((SID.get(I[cur])||[])[4])||'');
+ const dif=r=>{const v=parseFloat(r[4]);if(isNaN(v)||isNaN(cp))return '';const d=v-cp;return Math.abs(d)<.005?'<span class="dif eq">نفس السعر</span>':`<span class="dif ${d>0?'up':'dn'}">${d>0?'+':'−'}${Math.abs(d).toFixed(2)}</span>`};
+ el.innerHTML=`<h3>البدائل من الأرخص للأغلى (${m.length})</h3><div class="hint">اضغط على الصنف المطابق عشان يتسجل وصفه</div><ul>`+AL.map((r,i)=>`<li data-i="${i}" class="${own(r)?'me':''}">${dif(r)}${esc(r[1])}<small>${esc(pdesc(r))}</small>${(r[12]||r[13])?`<small>${esc([r[12],r[13]].filter(Boolean).join(' · '))}</small>`:''}</li>`).join('')+'</ul>'}
 $('sug').addEventListener('click',e=>{const c=e.target.closest('button');if(!c)return;da.value=c.dataset.s;links();sug()});
 $('alts').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li)return;const r=AL[+li.dataset.i];
  da.value=r[0];dd.value=r[1]+' — '+pdesc(r);I[cur]=r[5];saveI();showPrice(dd.value);links();sug();const n=$('alts').querySelector(`li[data-i="${li.dataset.i}"]`);if(n)n.classList.add('pick')});
@@ -476,16 +617,56 @@ function fmtExp(e){if(!/^\d{6}$/.test(e))return {t:e,bad:false};let y=2000+ +e.s
 function scanInfo(s){const R=[];if(s.exp){const f=fmtExp(s.exp);R.push(['الانتهاء',`<span class="${f.bad?'bad':''}">${esc(f.t)}</span>`])}
  if(s.bn)R.push(['التشغيلة',`<span>${esc(s.bn)}</span>`]);if(s.sn)R.push(['التسلسلي',`<span>${esc(s.sn)}</span>`]);
  if(!R.length)R.push(['الكود',`<span>${esc(s.raw||'')}</span>`]);return R.map(([a,b])=>`<b>${a}</b>${b}`).join('')}
+function expDate(e){if(!/^\d{6}$/.test(e||''))return null;let y=2000+ +e.slice(0,2),m=+e.slice(2,4),d=+e.slice(4,6);if(d===0)d=new Date(y,m,0).getDate();return new Date(y,m-1,d)}
+function expCls(e){const d=expDate(e);if(!d)return '';const days=(d-new Date())/864e5;return days<0?'bad':days<=90?'soon':'ok'}
+function histBadge(){const n=H.filter(x=>['bad','soon'].includes(expCls(x.exp))).length;const b=$('histN');b.hidden=!n;b.textContent=n}
+function renderHist(){const nm=g=>(D.find(r=>r[0]===g)||[,g])[1];
+ const row=x=>`<li data-g="${esc(x.g)}"><div class="nm">${esc(nm(x.g))}<small>${esc(x.bn?'Batch '+x.bn:x.g)} · ${new Date(x.t).toLocaleDateString('en-GB')}</small></div>${x.exp?`<span class="ex ${expCls(x.exp)}">${esc(fmtExp(x.exp).t.replace(' (منتهي)',''))}</span>`:''}</li>`;
+ const ex=H.filter(x=>['bad','soon'].includes(expCls(x.exp))).sort((a,b)=>expDate(a.exp)-expDate(b.exp));
+ $('hexp').innerHTML=ex.length?`<h3>منتهي أو بينتهي خلال 3 شهور (${ex.length})</h3><ul class="hl">${ex.map(row).join('')}</ul>`:'';
+ $('hlist').innerHTML=H.length?H.map(row).join(''):'<li style="cursor:default">لسه ما مسحتش أي صنف.</li>'}
+const hdlg=$('hdlg');swipe(hdlg);
+$('histB').addEventListener('click',()=>{renderHist();hdlg.showModal()});
+$('hclose').addEventListener('click',()=>hdlg.close());
+hdlg.addEventListener('click',e=>{if(e.target===hdlg)hdlg.close();const li=e.target.closest('li[data-g]');if(li){hdlg.close();openQR(li.dataset.g,null,COLS[2])}});
+$('hclr').addEventListener('click',()=>{const old=H;H=[];SV('gtin-scans',H);renderHist();histBadge();toast('اتمسح السجل','تراجع',()=>{H=old;SV('gtin-scans',H);renderHist();histBadge()})});
+histBadge();
 window.onScan=function(s){if(!s||!s.gtin){q.value=(s&&s.raw)||'';shown=40;run();return}
- const g=String(s.gtin).padStart(14,'0');q.value=g;shown=40;run();openQR(g,s,COLS[0])};
+ const g=String(s.gtin).padStart(14,'0');
+ H=H.filter(x=>!(x.g===g&&(x.bn||'')===(s.bn||'')));H.unshift({g,exp:s.exp||'',bn:s.bn||'',t:Date.now()});H=H.slice(0,300);SV('gtin-scans',H);histBadge();q.value=g;shown=40;run();openQR(g,s,COLS[0])};
 const fab=$('fab');if(window.Android&&Android.scan){fab.hidden=false;fab.addEventListener('click',()=>Android.scan())}
+
+/* ---- مشاركة كارت الدوا ---- */
+function wrapText(ctx,t,x,y,maxW,lh,maxL){const w=String(t).split(' ');let line='',n=0;
+ for(let i=0;i<w.length;i++){const test=line?line+' '+w[i]:w[i];if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,y);y+=lh;line=w[i];if(++n>=maxL-1){line=w.slice(i).join(' ');break}}else line=test}
+ ctx.fillText(line,x,y);return y+lh}
+$('dshare').addEventListener('click',async()=>{const W=1080,Hh=1350,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d');
+ const dark=document.documentElement.dataset.mode==='dark';const css=getComputedStyle(document.documentElement);
+ const bgc=dark?(curCol.startsWith('var')?css.getPropertyValue(curCol.slice(4,-1)).trim():curCol):'#FFFFFF';
+ x.fillStyle=dark?'#141414':'#F5F3FF';x.fillRect(0,0,W,Hh);
+ x.fillStyle=bgc||'#CFDD7F';x.beginPath();x.roundRect(50,50,W-100,Hh-100,70);x.fill();
+ const ink=dark?'#111':'#16132B';x.fillStyle=ink;x.textAlign='left';x.direction='ltr';
+ x.font='700 64px R, sans-serif';let y=wrapText(x,curName||cur,110,180,W-220,76,3);
+ const pt=parts(N[cur]);if(pt.st){x.font='700 46px R';const tw=x.measureText(pt.st).width;x.fillStyle=dark?'#111':'#FFF2DB';x.beginPath();x.roundRect(110,y-34,tw+48,72,20);x.fill();x.fillStyle=dark?'#fff':'#C27803';x.fillText(pt.st,134,y+16);y+=90}
+ x.fillStyle=ink;x.font='400 38px R';if(pt.rest)y=wrapText(x,pt.rest,110,y+20,W-220,50,2);
+ if(A[cur]){x.font='500 36px R';x.globalAlpha=.75;y=wrapText(x,A[cur],110,y+6,W-220,46,2);x.globalAlpha=1}
+ const p=price(N[cur]);if(p){x.font='700 84px R';x.direction='rtl';x.textAlign='right';x.fillText(fmtP(p)+' ر.س',W-110,y+80);x.textAlign='left';x.direction='ltr';y+=110}
+ const qc=$('qr').querySelector('canvas');const qs=460,qx=(W-qs)/2,qy=Math.max(y+30,Hh-140-qs-90);
+ x.fillStyle='#fff';x.beginPath();x.roundRect(qx-30,qy-30,qs+60,qs+60,40);x.fill();if(qc)x.drawImage(qc,qx,qy,qs,qs);
+ x.fillStyle=ink;x.font='500 48px R';x.textAlign='center';x.fillText(cur,W/2,qy+qs+100);
+ x.font='400 28px R';x.globalAlpha=.6;x.fillText('دليل الأدوية · GTIN',W/2,Hh-80);x.globalAlpha=1;
+ const url=c.toDataURL('image/png');
+ if(window.Android&&Android.shareImage){Android.shareImage(url.split(',')[1],(curName||cur).replace(/[^\w\- ]+/g,'').trim()||'drug');return}
+ try{const blob=await (await fetch(url)).blob();const f=new File([blob],'drug.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){}
+ const a=document.createElement('a');a.href=url;a.download=(curName||cur)+'.png';document.body.appendChild(a);a.click();a.remove()});
 
 /* ---- backup ---- */
 const baseSet=new Set(BASE.map(r=>r[0]));
+function exportData(){const added=D.filter(r=>!baseSet.has(r[0]));
+ return {added,txt:JSON.stringify({app:'GtinSearch',v:1,exported:new Date().toISOString(),active:A,notes:N,sfda:I,fav:[...F],added},null,1)}}
 $('exp').addEventListener('click',()=>{
- const added=D.filter(r=>!baseSet.has(r[0]));
- const data={app:'GtinSearch',v:1,exported:new Date().toISOString(),active:A,notes:N,sfda:I,added};
- const txt=JSON.stringify(data,null,1),d=new Date(),p=n=>String(n).padStart(2,'0');
+ const {added,txt}=exportData(),d=new Date(),p=n=>String(n).padStart(2,'0');
  const name=`gtin-backup-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;
  const msg=`${Object.keys(A).length} مادة فعالة · ${Object.keys(N).length} وصف · ${added.length} صنف مضاف`;
  if(window.Android&&Android.saveFile){Android.saveFile(name,txt);$('bst').textContent='اختار مكان الحفظ ('+msg+')';return}
@@ -495,13 +676,35 @@ $('imp').addEventListener('change',async e=>{const file=e.target.files[0];e.targ
  try{const j=JSON.parse(await file.text());if(!j||j.app!=='GtinSearch')throw new Error('الملف ده مش نسخة احتياطية من التطبيق');
   let na=0,nn=0,nd=0,keep=0;
   const merge=(src,dst,cnt)=>{let c=0;for(const[g,v]of Object.entries(src||{})){if(!v)continue;if(!dst[g]){dst[g]=v;c++}else if(dst[g]!==v)keep++}return c};
-  na=merge(j.active,A);nn=merge(j.notes,N);for(const[g,v]of Object.entries(j.sfda||{}))if(v&&!I[g])I[g]=v;saveI();
+  na=merge(j.active,A);nn=merge(j.notes,N);for(const g of j.fav||[])F.add(g);for(const[g,v]of Object.entries(j.sfda||{}))if(v&&!I[g])I[g]=v;saveI();
   const have=new Set(D.map(r=>r[0]));for(const r of j.added||[]){if(r&&r[0]&&!have.has(r[0])){D.push([String(r[0]),String(r[1]||'')]);have.add(r[0]);nd++}}
   D.sort((a,b)=>a[1].localeCompare(b[1]));
-  try{localStorage.setItem('gtin-data',JSON.stringify(D));localStorage.setItem('gtin-active',JSON.stringify(A));localStorage.setItem('gtin-notes',JSON.stringify(N))}catch(e){}
+  SV('gtin-data',D);saveAll();
   idx=D.map(mk);run();
   $('bst').textContent=`اتدمج: ${na} مادة فعالة، ${nn} وصف، ${nd} صنف جديد`+(keep?` — ${keep} اختلفوا عن الموجود فسبت اللي على الجهاز`:'')}
  catch(err){$('bst').textContent='حصل خطأ: '+err.message}});
+
+/* ---- نسخ تلقائي أسبوعي ---- */
+const hasBk=!!(window.Android&&Android.pickBackupDir);
+function bkStatus(){if(!hasBk){$('bdir').hidden=true;return}const n=Android.backupDirName();const last=LS('gtin-lastbk',0);
+ $('bdir').textContent=n?'فولدر النسخ: '+n:'نسخ تلقائي أسبوعي…';$('bnow').hidden=!n;
+ if(n)$('bst').textContent=last?'آخر نسخة تلقائية: '+new Date(last).toLocaleDateString('en-GB'):'لسه ما اتعملتش نسخة تلقائية'}
+function doBackup(manual){const d=new Date(),p=n=>String(n).padStart(2,'0');
+ const ok=Android.autoBackup(`gtin-backup-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`,exportData().txt);
+ if(ok){SV('gtin-lastbk',Date.now());bkStatus();if(manual)toast('اتعملت نسخة احتياطية في الفولدر')}else if(manual)toast('ما قدرتش أكتب في الفولدر، اختاره تاني')}
+window.onBackupDir=()=>{bkStatus();doBackup(true)};
+if(hasBk){$('bdir').addEventListener('click',()=>Android.pickBackupDir());$('bnow').addEventListener('click',()=>doBackup(true));bkStatus();
+ if(Android.backupDirName()&&Date.now()-LS('gtin-lastbk',0)>7*864e5)setTimeout(()=>doBackup(false),3000)}
+
+/* ---- إشعار بالتحديث ---- */
+let tq={},tn=0;window.onText=(rid,t)=>{const f=tq[rid];if(f){delete tq[rid];f(t)}};
+if(window.Android&&Android.fetchText&&Android.versionCode&&Date.now()-LS('gtin-updchk',0)>6*36e5){
+ const rid=++tn;tq[rid]=t=>{SV('gtin-updchk',Date.now());try{const j=JSON.parse(t);const m=String(j.body||'').match(/build\s+(\d+)/i);
+  if(m&&+m[1]>Android.versionCode()){SV('gtin-newver',+m[1]);showUpd()}}catch(e){}};
+ Android.fetchText(rid,'https://api.github.com/repos/ahmedmelaik/gt/releases/latest')}
+function showUpd(){const v=LS('gtin-newver',0);if(!(window.Android&&Android.versionCode)||!v||v<=Android.versionCode())return;
+ $('upn').innerHTML='<div class="upn"><b>فيه نسخة جديدة من التطبيق</b><a href="https://github.com/ahmedmelaik/gt/releases/download/latest/GtinSearch.apk" target="_blank" rel="noopener">تنزيل</a></div>'}
+showUpd();
 
 /* ---- upload ---- */
 $('f').addEventListener('change',async e=>{const st=$('st'),file=e.target.files[0];if(!file)return;

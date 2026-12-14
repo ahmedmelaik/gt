@@ -11,8 +11,9 @@ android {
         applicationId = "com.gtin.search"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1"
+        // رقم البناء من GitHub Actions عشان التطبيق يعرف لو فيه نسخة أحدث
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+        versionName = "1.2." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
     }
 
     buildTypes {
