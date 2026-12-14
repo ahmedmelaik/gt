@@ -14,6 +14,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
@@ -31,6 +32,7 @@ import org.json.JSONObject
 class MainActivity : ComponentActivity() {
 
     private lateinit var web: WebView
+    private lateinit var root: FrameLayout
     private var fileCallback: ValueCallback<Array<Uri>>? = null
 
     // اختيار ملف Excel لما تدوس "رفع ملف Excel جديد"
@@ -86,6 +88,7 @@ class MainActivity : ComponentActivity() {
     private fun applyTheme(dark: Boolean) {
         val bg = if (dark) Color.parseColor("#141414") else Color.parseColor("#F5F3FF")
         web.setBackgroundColor(bg)
+        root.setBackgroundColor(bg)
         window.decorView.setBackgroundColor(bg)
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = !dark
@@ -122,11 +125,18 @@ class MainActivity : ComponentActivity() {
 
         web = WebView(this)
         web.setBackgroundColor(Color.parseColor("#141414"))
-        setContentView(web)
+        // الـ WebView بيتجاهل الـ padding بتاعه، فبنحطه جوه FrameLayout ونعمل الـ padding للحاوية
+        root = FrameLayout(this).apply {
+            setBackgroundColor(Color.parseColor("#141414"))
+            addView(web, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        }
+        setContentView(root)
 
-        // عشان الصفحة ما تدخلش تحت شريط الحالة أو الكيبورد
-        ViewCompat.setOnApplyWindowInsetsListener(web) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+        // عشان الصفحة تبدأ تحت شريط الحالة وفوق شريط التنقل والكيبورد
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime()
+            )
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             WindowInsetsCompat.CONSUMED
         }
