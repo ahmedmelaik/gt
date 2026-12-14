@@ -276,6 +276,7 @@ dialog::backdrop{background:#000a}
 .lk a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:4px 10px;border-radius:24px;background:#0000001f;color:#111;text-decoration:none;font-size:13.5px;font-weight:500;line-height:1.3}
 .lk a.off{opacity:.35;pointer-events:none}
 .lk a:first-child{grid-column:1/-1}
+.lk a:last-child{grid-column:1/-1}
 .btns{display:flex;gap:10px;margin-top:18px}
 .btns button{flex:1;height:58px;border-radius:29px;border:0;font-size:16px;font-weight:500;cursor:pointer;background:#0000001f;color:#111}
 .btns button.pri{background:#111;color:#fff}
@@ -547,7 +548,8 @@ const dlg=$('dlg'),dd=$('dd'),da=$('da');let cur='',curName='';
 function links(){const a=da.value.trim(),t=a||brand(curName),e=encodeURIComponent;
  const L=[['الاسم العلمي والعبوة على موقع الهيئة','https://www.sfda.gov.sa/ar/drugs-list?TradeName='+e(brand(curName)),1],
  ['التداخلات الدوائية','https://www.drugs.com/search.php?searchterm='+e(t),1],
- ['الجرعات (DailyMed)','https://dailymed.nlm.nih.gov/dailymed/search.cfm?query='+e(t),1]];
+ ['الجرعات (DailyMed)','https://dailymed.nlm.nih.gov/dailymed/search.cfm?query='+e(t),1],
+ ['ابحث في النهدي','https://www.nahdionline.com/ar-sa/search?query='+e(brand(curName)||t),!!(curName||t)]];
  $('lk').innerHTML=L.map(([x,u,on])=>`<a href="${esc(u)}" target="_blank" rel="noopener"${on?'':' class="off"'}>${x}</a>`).join('')}
 da.addEventListener('input',()=>{links();sug()});
 let before=null,confirmF=false,curCol='';
