@@ -61,6 +61,23 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    // حفظ ملف Excel
+    private var pendingBin: ByteArray? = null
+    private val saveXlsx = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    ) { uri ->
+        val b = pendingBin
+        pendingBin = null
+        if (uri != null && b != null) {
+            try {
+                contentResolver.openOutputStream(uri)?.use { it.write(b) }
+                Toast.makeText(this, "اتحفظ ملف Excel", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(this, "ما اتحفظش: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     // الصفحة بتنادي Android.copy(...) عشان تنسخ الـ GTIN
     inner class Bridge {
         @JavascriptInterface
@@ -172,6 +189,14 @@ class MainActivity : ComponentActivity() {
                 contentResolver.openOutputStream(doc, "wt")?.use { it.write(content.toByteArray(Charsets.UTF_8)) }
                 true
             } catch (e: Exception) { false }
+        }
+
+        @JavascriptInterface
+        fun saveBinary(name: String, b64: String) {
+            runOnUiThread {
+                pendingBin = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
+                saveXlsx.launch(name)
+            }
         }
 
         @JavascriptInterface

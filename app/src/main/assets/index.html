@@ -152,7 +152,7 @@ main{padding-bottom:120px}
 .mst div{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;direction:ltr}
 .mst button{flex:none;height:40px;border-radius:20px;border:0;padding:0 14px;background:var(--field);cursor:pointer;font-size:13px;font-weight:500;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 [data-mode=light] .mst button{background:#fff;box-shadow:0 4px 12px #7c5cfc12}
-.c{opacity:0;transform:translateY(14px) scale(.98);transition:opacity .35s,transform .35s cubic-bezier(.2,.9,.3,1)}
+.c{content-visibility:auto;contain-intrinsic-size:auto 150px;opacity:0;transform:translateY(14px) scale(.98);transition:opacity .35s,transform .35s cubic-bezier(.2,.9,.3,1)}
 .c.in{opacity:1;transform:none}
 .star{width:34px;height:34px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;color:#0006;flex:none;padding:0}
 .star svg{width:22px;height:22px}.star.on{color:#111}
@@ -224,7 +224,7 @@ label.up input{display:none}
 .bkb{display:flex;gap:10px}
 .bkb button,.bkl{flex:1;display:grid;place-items:center;height:52px;border-radius:26px;border:0;cursor:pointer;font-weight:500;font-size:15px}
 .bkb button{background:var(--acc);color:var(--accInk)}
-.bkl{background:var(--field);color:var(--ink)}.bkl input{display:none}
+.bkl,.bkb button.alt{background:var(--field);color:var(--ink)}.bkl input{display:none}
 #bst{font-size:13px;margin-top:10px;color:var(--ink)}
 #fab{position:fixed;inset-inline-end:20px;bottom:22px;width:64px;height:64px;border-radius:50%;border:0;background:var(--acc);color:var(--accInk);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 28px #0006;z-index:5}
 [data-mode=light] #fab{box-shadow:0 10px 28px #7c5cfc66}
@@ -244,6 +244,8 @@ label.up input{display:none}
    <h3>نسخة احتياطية للربط</h3>
    <p>صدّر المواد الفعالة والأوصاف والأصناف اللي ضفتها، وادمجها على أي جهاز تاني.</p>
    <div class="bkb"><button id="exp" type="button">تصدير ملف</button><label class="bkl">استيراد ودمج<input type="file" id="imp" accept=".json,application/json"></label></div>
+   <h3 style="margin-top:18px">تصدير Excel</h3><p>كل صنف بالـ GTIN والمادة الفعالة والتركيز والشكل والعبوة والسعر ورقم التسجيل.</p>
+   <div class="bkb"><button id="xOk" type="button">الأصناف الموفّقة</button><button id="xCur" type="button" class="alt">القايمة الحالية</button></div>
    <div class="bset"><button id="bdir" type="button">نسخ تلقائي أسبوعي…</button><button id="bnow" type="button" hidden>انسخ دلوقتي</button></div>
    <div id="bst"></div>
   </div>
@@ -376,7 +378,7 @@ const snap=g=>({g,a:A[g],n:N[g],i:I[g],z:Z.has(g)});
 function pushUndo(list,label){if(list.length){UNDO.push(list);if(UNDO.length>30)UNDO.shift();toast(label,'تراجع',undo)}}
 function undo(){const L=UNDO.pop();if(!L)return;for(const s of L){
   s.a?A[s.g]=s.a:delete A[s.g];s.n?N[s.g]=s.n:delete N[s.g];s.i?I[s.g]=s.i:delete I[s.g];s.z?Z.add(s.g):Z.delete(s.g)}
- saveAll();idx=D.map(mk);run();toast(L.length>1?`اترجع ${L.length} صنف`:'اترجع الاختيار')}
+ saveAll();idx=D.map(mk);TK=[];IDN=[];run();toast(L.length>1?`اترجع ${L.length} صنف`:'اترجع الاختيار')}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).toLowerCase().replace(/[-_.,/()]+/g,' ');
 const mk=r=>norm(r[1])+' '+r[0]+' '+norm(N[r[0]]||'')+' '+norm(A[r[0]]||'');
@@ -444,13 +446,30 @@ const words=()=>norm(q.value).trim().split(/\s+/).filter(Boolean);
 function hl(t,ws){let s=esc(t);for(const w of ws){if(!w)continue;const re=new RegExp('('+esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');s=s.replace(re,'<mark>$1</mark>')}return s}
 let fS='all',fL='';
 const letter=n=>{const c=String(n).trim().charAt(0).toUpperCase();return /[A-Z]/.test(c)?c:'#'};
-function run(){const ws=words();hits=[];D.forEach((r,i)=>{
+/* بحث ذكي: تطابق مباشر الأول، وبعده التقريبي لو الاسم مكتوب غلط */
+function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;const m=a.length,n=b.length;let p=new Array(n+1),c=new Array(n+1),pp=null;
+ for(let j=0;j<=n;j++)p[j]=j;
+ for(let i=1;i<=m;i++){c[0]=i;let best=c[0];for(let j=1;j<=n;j++){const cost=a[i-1]===b[j-1]?0:1;let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+cost);
+   if(pp&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,pp[j-2]+1);c[j]=v;if(v<best)best=v}
+  if(best>max)return max+1;pp=p.slice();[p,c]=[c,p]}return p[n]}
+let TK=[],IDN=[];const has=(i,w)=>/^\d+$/.test(w)&&w.length<5?IDN[i].includes(w):idx[i].includes(w);
+const toks=()=>{IDN=D.map(r=>norm(r[1])+' '+norm(N[r[0]]||'')+' '+norm(A[r[0]]||''));TK=D.map(r=>norm(r[1]).split(/\s+/).filter(Boolean).concat(norm(A[r[0]]||'').split(/\s+/).filter(Boolean)))};
+function fuzzy(i,ws){let tot=0;for(const w of ws){if(has(i,w))continue;if(w.length<4||/^\d/.test(w))return -1;
+  const k=w.length<7?1:2;let best=k+1;for(const t of TK[i]){if(t.length<3)continue;best=Math.min(best,lev(w,t,k),lev(w,t.slice(0,w.length),k)+.5);if(!best)break}
+  if(best>k)return -1;tot+=best}return tot}
+let fuzzyN=0;
+function run(){const ws=words(),qs=ws.join(' ');hits=[];fuzzyN=0;if(TK.length!==D.length||IDN.length!==D.length)toks();const sc=new Map();
+ D.forEach((r,i)=>{
   if(fS==='un'&&A[r[0]])return;if(fS==='ok'&&!A[r[0]])return;if(fS==='rv'&&!Z.has(r[0]))return;if(fS==='fav'&&!F.has(r[0]))return;if(fL&&letter(r[1])!==fL)return;
-  if(ws.every(w=>idx[i].includes(w)))hits.push(r)});
+  if(!ws.length){hits.push(r);return}
+  const nm=norm(r[1]),nb=ws.filter(w=>/^\d/.test(w)&&!nm.includes(w)).length*.3;
+  if(ws.every(w=>has(i,w))){sc.set(r,(nm.startsWith(qs)?0:TK[i].some(t=>t.startsWith(ws[0]))?1:2)+nb);hits.push(r);return}
+  const f=fuzzy(i,ws);if(f>=0){sc.set(r,3+f+nb);hits.push(r);fuzzyN++}});
+ if(ws.length)hits.sort((a,b)=>(sc.get(a)-sc.get(b))||a[1].localeCompare(b[1]));
  if(!ws.length&&fS==='all'&&!fL&&F.size)hits.sort((a,b)=>F.has(b[0])-F.has(a[0]));
  $('rvN').textContent=Z.size?'('+Z.size+')':'';most(!ws.length&&fS==='all'&&!fL);
  const filtered=ws.length||fS!=='all'||fL;
- cnt.textContent=filtered?hits.length.toLocaleString('en')+' من '+D.length.toLocaleString('en'):D.length.toLocaleString('en')+' صنف';
+ cnt.textContent=(filtered?hits.length.toLocaleString('en')+' من '+D.length.toLocaleString('en'):D.length.toLocaleString('en')+' صنف')+(fuzzyN?(fuzzyN===hits.length?' · تطابق تقريبي':' · منهم '+fuzzyN+' تقريبي'):'');
  for(const b of document.querySelectorAll('#flt button'))b.classList.toggle('on',b.dataset.f===fS);
  $('sum').classList.toggle('on',fS==='un');azBar();render(ws);summary()}
 function most(show){const el=$('most');const top=Object.entries(U).filter(([g,c])=>c>1&&D.some(r=>r[0]===g)).sort((a,b)=>b[1]-a[1]).slice(0,10);
@@ -467,20 +486,26 @@ $('az').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
 const toggleUn=()=>{fS=fS==='un'?'all':'un';shown=40;run();$('flt').scrollIntoView({behavior:'smooth',block:'start'})};
 $('sum').addEventListener('click',e=>{if(e.target.closest('#upd'))return;toggleUn()});
 $('sum').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.target.closest('#upd'))toggleUn()});
-function render(ws){
- list.innerHTML=hits.length?hits.slice(0,shown).map((r,i)=>{const t=TILES[i%5],a=A[r[0]],n=N[r[0]];
+let lastWs=[];
+function card(r,i,ws){const t=TILES[i%5],a=A[r[0]],n=N[r[0]],pt=n?parts(n):{st:'',rest:''},p=price(n);
  return `<div class="c" data-g="${esc(r[0])}" style="background:${COLS[i%4]}"><div class="ic" style="background:${t[0]};color:${t[1]}">${iconFor(formOf(r[0]))}</div><div class="bd">
- <div class="hd"><div class="n">${hl(r[1],ws)}${n&&parts(n).st?` <span class="stg">${esc(parts(n).st)}</span>`:''}</div>${price(n)?`<span class="pr"><b>${esc(fmtP(price(n)))}</b><i>ر.س</i></span>`:''}<button class="cp" data-c="${esc(r[0])}" aria-label="نسخ">${COPY}</button></div>
- ${n&&parts(n).rest?`<div class="d">${hl(parts(n).rest,ws)}</div>`:''}
- <div class="bt"><span class="mono">${hl(r[0],ws)}</span>${price(n)?`<span class="pr pr2"><b>${esc(fmtP(price(n)))}</b><i>ر.س</i></span>`:''}${a?`<span class="tag">${hl(a,ws)}</span>`:''}${Z.has(r[0])?'<span class="auto">تلقائي</span>':''}<button class="star${F.has(r[0])?' on':''}" data-s="${esc(r[0])}" aria-label="مفضلة">${STAR}</button></div></div></div>`}).join('')
- +(hits.length>shown?`<button class="more" id="more">عرض المزيد (${hits.length-shown})</button>`:'')
+ <div class="hd"><div class="n">${hl(r[1],ws)}${pt.st?` <span class="stg">${esc(pt.st)}</span>`:''}</div>${p?`<span class="pr"><b>${esc(fmtP(p))}</b><i>ر.س</i></span>`:''}<button class="cp" data-c="${esc(r[0])}" aria-label="نسخ">${COPY}</button></div>
+ ${pt.rest?`<div class="d">${hl(pt.rest,ws)}</div>`:''}
+ <div class="bt"><span class="mono">${hl(r[0],ws)}</span>${p?`<span class="pr pr2"><b>${esc(fmtP(p))}</b><i>ر.س</i></span>`:''}${a?`<span class="tag">${hl(a,ws)}</span>`:''}${Z.has(r[0])?'<span class="auto">تلقائي</span>':''}<button class="star${F.has(r[0])?' on':''}" data-s="${esc(r[0])}" aria-label="مفضلة">${STAR}</button></div></div></div>`}
+function more(){if(shown>=hits.length)return;const from=shown;shown=Math.min(hits.length,shown+60);
+ const s=$('sent');if(s)s.remove();list.insertAdjacentHTML('beforeend',hits.slice(from,shown).map((r,k)=>card(r,from+k,lastWs)).join('')+(shown<hits.length?'<div id="sent"></div>':''));
+ for(const c of list.querySelectorAll('.c:not(.in)'))io?io.observe(c):c.classList.add('in');const ns=$('sent');if(ns)so.observe(ns)}
+const so=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))more()},{rootMargin:'800px 0px'});
+function render(ws){lastWs=ws;
+ shown=Math.min(Math.max(shown,40),Math.max(hits.length,40));
+ list.innerHTML=hits.length?hits.slice(0,shown).map((r,i)=>card(r,i,ws)).join('')+(shown<hits.length?'<div id="sent"></div>':'')
  :'<div class="empty">'+(fS==='rv'?'مفيش أصناف للمراجعة.':fS==='fav'?'مفيش مفضلة لسه. اضغط على النجمة في أي صنف.':'مفيش نتايج. جرّب جزء تاني من الاسم أو امسح العلبة.')+'</div>';
+ {const ns=$('sent');if(ns)so.observe(ns)}
  for(const c of list.querySelectorAll('.c'))io?io.observe(c):c.classList.add('in');
 }
 const io=('IntersectionObserver' in window)&&!matchMedia('(prefers-reduced-motion:reduce)').matches?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{rootMargin:'0px 0px -20px 0px'}):null;
-q.addEventListener('input',()=>{shown=40;run()});
+let qT=0;q.addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(()=>{shown=40;run();scrollTo({top:Math.min(scrollY,$('flt').offsetTop-10)})},140)});
 list.addEventListener('click',async e=>{
- if(e.target.closest('#more')){shown+=80;render(words());return}
  const st=e.target.closest('.star');if(st){e.stopPropagation();const g=st.dataset.s;F.has(g)?F.delete(g):F.add(g);st.classList.toggle('on');saveAll();return}
  const b=e.target.closest('.cp');
  if(b){e.stopPropagation();try{await navigator.clipboard.writeText(b.dataset.c);b.innerHTML=CHECK;b.classList.add('ok')}catch(err){}
@@ -513,7 +538,7 @@ function saveNote(){const nn=$('dnew').value.trim();const pre=before;
  const av=da.value.trim();if(av)A[cur]=av;else delete A[cur];
  const v=dd.value.trim();if(v)N[cur]=v;else delete N[cur];
  if(confirmF)Z.delete(cur);
- saveAll();idx=D.map(mk);
+ saveAll();idx=D.map(mk);TK=[];IDN=[];
  if(pre&&(pre.a!==A[cur]||pre.n!==N[cur]||pre.i!==I[cur]||pre.z!==Z.has(cur))){UNDO.push([pre]);if(UNDO.length>30)UNDO.shift();
   if(pre.a!==A[cur]||pre.n!==N[cur])toast('اتحفظ '+(curName||cur),'تراجع',undo)}
  before=snap(cur);run()}
@@ -537,7 +562,7 @@ fetch('links.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;let c=0;
  for(const[g,v]of Object.entries(j.notes||{}))if(v&&!N[g]){N[g]=v;c++}
  for(const[g,v]of Object.entries(j.sfda||{}))if(v&&!I[g])I[g]=v;
  const have=new Set(D.map(r=>r[0]));for(const r of j.added||[])if(r&&r[0]&&!have.has(r[0])){D.push([String(r[0]),String(r[1]||'')]);c++}
- if(c){D.sort((a,b)=>a[1].localeCompare(b[1]));idx=D.map(mk);run()}}).catch(()=>{});
+ if(c){D.sort((a,b)=>a[1].localeCompare(b[1]));idx=D.map(mk);TK=[];IDN=[];run()}}).catch(()=>{});
 
 /* ---- توفيق تلقائي ---- */
 const nums=s=>(String(s).match(/\d+(?:\.\d+)?/g)||[]).map(Number);
@@ -552,7 +577,7 @@ function autoMatch(){if(!S.length){toast('قايمة الهيئة لسه بتت�
   const keys=new Set(c.map(r=>[r[2],r[3],r[7],r[8],r[9]].join('|')));
   if(c.length===1||keys.size===1){N[g]=c[0][1]+' — '+pdesc(c[0]);I[g]=c[0][5];nN++}}
  if(!nA){toast('مفيش أصناف تانية ينفع تتوفّق تلقائي');return}
- saveAll();idx=D.map(mk);fS='rv';shown=40;run();
+ saveAll();idx=D.map(mk);TK=[];IDN=[];fS='rv';shown=40;run();
  pushUndo(undoL,`اتوفّق ${nA} صنف تلقائي (${nN} بالوصف) — راجعهم`)}
 $('auto').addEventListener('click',e=>{e.stopPropagation();autoMatch()});
 
@@ -577,7 +602,7 @@ $('updI').addEventListener('click',async()=>{if(busy)return;busy=true;const b=$(
    if(d&&d.Price)apply(g,d.Price);else fail++;done++;$('tmsg').textContent=`بيحدّث الأسعار من موقع الهيئة… ${done}/${jobs.length}`}};
   await Promise.all([worker(),worker(),worker(),worker()])}
  else{for(const[g,id]of jobs){const r=SID.get(id);if(r&&r[4])apply(g,r[4])}}
- saveAll();idx=D.map(mk);PU={t:Date.now(),changed:changes.length,total:jobs.length};SV('gtin-pu',PU);lastUpd();run();
+ saveAll();idx=D.map(mk);TK=[];IDN=[];PU={t:Date.now(),changed:changes.length,total:jobs.length};SV('gtin-pu',PU);lastUpd();run();
  toast((live?'اتحدّثت الأسعار':'اتحدّثت من القايمة اللي جوه التطبيق')+` — ${changes.length} سعر اتغير`+(fail?`، ${fail} ما ردّش`:''));
  if(changes.length){const nm=g=>(D.find(r=>r[0]===g)||[,g])[1];
   $('chg').innerHTML=`<div class="chg"><h3>الأسعار اللي اتغيرت (${changes.length})</h3><ul>`+changes.map(([g,o,n])=>`<li><span>${esc(nm(g))}</span><span><s>${esc(fmtP(o))}</s> → <b class="${parseFloat(n)>parseFloat(o)?'up':'dn'}">${esc(fmtP(n))}</b></span></li>`).join('')+'</ul></div>'}
@@ -680,9 +705,29 @@ $('imp').addEventListener('change',async e=>{const file=e.target.files[0];e.targ
   const have=new Set(D.map(r=>r[0]));for(const r of j.added||[]){if(r&&r[0]&&!have.has(r[0])){D.push([String(r[0]),String(r[1]||'')]);have.add(r[0]);nd++}}
   D.sort((a,b)=>a[1].localeCompare(b[1]));
   SV('gtin-data',D);saveAll();
-  idx=D.map(mk);run();
+  idx=D.map(mk);TK=[];IDN=[];run();
   $('bst').textContent=`اتدمج: ${na} مادة فعالة، ${nn} وصف، ${nd} صنف جديد`+(keep?` — ${keep} اختلفوا عن الموجود فسبت اللي على الجهاز`:'')}
  catch(err){$('bst').textContent='حصل خطأ: '+err.message}});
+
+/* ---- تصدير Excel ---- */
+function rowFor(g,name){const r=I[g]&&SID.get(I[g]),n=N[g]||'',pt=parts(n),seg=pt.rest?pt.rest.split(' · '):[];
+ const pk=seg.find(s=>s.startsWith('عبوة:'));
+ const strength=r?[r[2],r[6]].filter(Boolean).join(' '):pt.st;
+ const form=r?r[3]:(seg[0]&&!seg[0].startsWith('عبوة:')?seg[0]:'');
+ const pack=r?[r[7],r[8]].filter(Boolean).join(' ')+(r[9]?' · '+r[9]+(r[10]?' '+r[10]:''):''):(pk?pk.replace('عبوة: ',''):'');
+ const pr=parseFloat(price(n)||(r&&r[4])||'');
+ return [g,name,A[g]||'',strength,form,pack,isNaN(pr)?'':pr,r?r[14]||'':'',r?r[12]||'':'',Z.has(g)?'تلقائي - للمراجعة':(A[g]?'موفّق':'غير موفّق'),F.has(g)?'★':'']}
+function exportXlsx(list,label){if(!window.XLSX){toast('مكتبة Excel ما اتحمّلتش');return}
+ const head=['GTIN','الاسم','المادة الفعالة','التركيز','الشكل','العبوة','السعر (ر.س)','رقم التسجيل','الوضع القانوني','الحالة','مفضلة'];
+ const ws=XLSX.utils.aoa_to_sheet([head,...list.map(r=>rowFor(r[0],r[1]))]);
+ ws['!cols']=[16,34,30,14,22,24,12,14,14,16,7].map(w=>({wch:w}));ws['!autofilter']={ref:'A1:K'+(list.length+1)};
+ for(let i=2;i<=list.length+1;i++){const c=ws['A'+i];if(c){c.t='s';c.z='@'}}
+ const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'الأدوية');
+ const d=new Date(),p=n=>String(n).padStart(2,'0');const name=`gtin-${label}-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.xlsx`;
+ if(window.Android&&Android.saveBinary){Android.saveBinary(name,XLSX.write(wb,{type:'base64',bookType:'xlsx'}));toast(`اختار مكان حفظ ملف Excel (${list.length} صنف)`);return}
+ XLSX.writeFile(wb,name);toast(`اتصدّر ${list.length} صنف لـ Excel`)}
+$('xOk').addEventListener('click',()=>exportXlsx(D.filter(r=>A[r[0]]),'matched'));
+$('xCur').addEventListener('click',()=>exportXlsx(hits,'list'));
 
 /* ---- نسخ تلقائي أسبوعي ---- */
 const hasBk=!!(window.Android&&Android.pickBackupDir);
@@ -714,7 +759,7 @@ $('f').addEventListener('change',async e=>{const st=$('st'),file=e.target.files[
   if(!gk||!nk)throw new Error('مش لاقي عمود GTIN أو Drug Name');
   const m=new Map(D.map(r=>[r[0],r[1]]));let n=0;
   for(const r of rows){let g=String(r[gk]).trim();if(!g)continue;g=g.padStart(14,'0');if(!m.has(g))n++;m.set(g,String(r[nk]).trim())}
-  D=[...m].sort((a,b)=>a[1].localeCompare(b[1]));idx=D.map(mk);
+  D=[...m].sort((a,b)=>a[1].localeCompare(b[1]));idx=D.map(mk);TK=[];IDN=[];
   try{localStorage.setItem('gtin-data',JSON.stringify(D))}catch(e){}
   st.textContent='اتضاف '+n+' GTIN جديد. الإجمالي '+D.length;run()}
  catch(err){st.textContent='حصل خطأ: '+err.message}});
