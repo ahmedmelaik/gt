@@ -28,6 +28,9 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
 
 class MainActivity : ComponentActivity() {
 
@@ -79,6 +82,25 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        // بيجيب صفحة تفاصيل دوا من موقع الهيئة ويرجّع خاناتها (label → value) للصفحة
+        @JavascriptInterface
+        fun fetchDetails(reqId: Int, url: String) {
+            val u = Uri.parse(url)
+            if (u.scheme != "https" || u.host != "www.sfda.gov.sa") return
+            pool.execute {
+                val json = try {
+                    val c = (URL(url).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 20000; readTimeout = 30000
+                        setRequestProperty("User-Agent", "Mozilla/5.0 (GtinSearch)")
+                    }
+                    val html = c.inputStream.bufferedReader().use { it.readText() }
+                    c.disconnect()
+                    parseDetails(html).toString()
+                } catch (e: Exception) { "null" }
+                runOnUiThread { web.evaluateJavascript("window.onFetched && window.onFetched($reqId,$json)", null) }
+            }
+        }
+
         @JavascriptInterface
         fun scan() {
             runOnUiThread { startScan() }
@@ -94,6 +116,22 @@ class MainActivity : ComponentActivity() {
             isAppearanceLightStatusBars = !dark
             isAppearanceLightNavigationBars = !dark
         }
+    }
+
+    private val pool = Executors.newFixedThreadPool(4)
+
+    private fun parseDetails(html: String): JSONObject {
+        val out = JSONObject()
+        val row = Regex("<tr[^>]*>(.*?)</tr>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+        val cell = Regex("<t[hd][^>]*>(.*?)</t[hd]>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+        for (m in row.findAll(html)) {
+            val cells = cell.findAll(m.groupValues[1]).map {
+                android.text.Html.fromHtml(it.groupValues[1], android.text.Html.FROM_HTML_MODE_LEGACY)
+                    .toString().replace(Regex("\\s+"), " ").trim()
+            }.filter { it.isNotEmpty() }.toList()
+            if (cells.size >= 2) out.put(cells[0].trimEnd(':').trim(), cells[1])
+        }
+        return out
     }
 
     private fun startScan() {
