@@ -153,6 +153,14 @@ mark{background:#111;color:#fff;border-radius:4px;padding:0 2px}
 footer{color:var(--mute);font-size:13px;margin-top:20px}
 label.up{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px dashed var(--mute);cursor:pointer;margin-top:8px}
 label.up input{display:none}
+.bk{margin-top:22px;border-radius:26px;padding:18px;background:var(--card);color:var(--ink)}
+[data-mode=light] .bk{box-shadow:0 8px 24px #7c5cfc12}
+.bk h3{margin:0;font-size:17px}.bk p{margin:4px 0 12px;font-size:13px;color:var(--mute)}
+.bkb{display:flex;gap:10px}
+.bkb button,.bkl{flex:1;display:grid;place-items:center;height:52px;border-radius:26px;border:0;cursor:pointer;font-weight:500;font-size:15px}
+.bkb button{background:var(--acc);color:var(--accInk)}
+.bkl{background:var(--field);color:var(--ink)}.bkl input{display:none}
+#bst{font-size:13px;margin-top:10px;color:var(--ink)}
 #fab{position:fixed;inset-inline-end:20px;bottom:22px;width:64px;height:64px;border-radius:50%;border:0;background:var(--acc);color:var(--accInk);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 28px #0006;z-index:5}
 [data-mode=light] #fab{box-shadow:0 10px 28px #7c5cfc66}
 #fab svg{width:28px;height:28px}
@@ -164,6 +172,12 @@ label.up input{display:none}
   قائمة الهيئة: <span id="sf">—</span> دوا. لو نزّلت ملف أحدث من رصد ارفعه هنا:
   <br><label class="up">رفع ملف Excel جديد<input type="file" id="f" accept=".xlsx,.xls,.csv"></label>
   <div id="st"></div>
+  <div class="bk">
+   <h3>نسخة احتياطية للربط</h3>
+   <p>صدّر المواد الفعالة والأوصاف والأصناف اللي ضفتها، وادمجها على أي جهاز تاني.</p>
+   <div class="bkb"><button id="exp" type="button">تصدير ملف</button><label class="bkl">استيراد ودمج<input type="file" id="imp" accept=".json,application/json"></label></div>
+   <div id="bst"></div>
+  </div>
  </footer>
 </main>
 <button id="fab" hidden aria-label="مسح الباركود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9v6M11 9v6M14 9v6M17 9v6" stroke-width="1.8"/></svg></button>
@@ -366,6 +380,29 @@ function scanInfo(s){const R=[];if(s.exp){const f=fmtExp(s.exp);R.push(['الا�
 window.onScan=function(s){if(!s||!s.gtin){q.value=(s&&s.raw)||'';shown=40;run();return}
  const g=String(s.gtin).padStart(14,'0');q.value=g;shown=40;run();openQR(g,s,COLS[0])};
 const fab=$('fab');if(window.Android&&Android.scan){fab.hidden=false;fab.addEventListener('click',()=>Android.scan())}
+
+/* ---- backup ---- */
+const baseSet=new Set(BASE.map(r=>r[0]));
+$('exp').addEventListener('click',()=>{
+ const added=D.filter(r=>!baseSet.has(r[0]));
+ const data={app:'GtinSearch',v:1,exported:new Date().toISOString(),active:A,notes:N,added};
+ const txt=JSON.stringify(data,null,1),d=new Date(),p=n=>String(n).padStart(2,'0');
+ const name=`gtin-backup-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;
+ const msg=`${Object.keys(A).length} مادة فعالة · ${Object.keys(N).length} وصف · ${added.length} صنف مضاف`;
+ if(window.Android&&Android.saveFile){Android.saveFile(name,txt);$('bst').textContent='اختار مكان الحفظ ('+msg+')';return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+ $('bst').textContent='اتصدّر: '+msg});
+$('imp').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{const j=JSON.parse(await file.text());if(!j||j.app!=='GtinSearch')throw new Error('الملف ده مش نسخة احتياطية من التطبيق');
+  let na=0,nn=0,nd=0,keep=0;
+  const merge=(src,dst,cnt)=>{let c=0;for(const[g,v]of Object.entries(src||{})){if(!v)continue;if(!dst[g]){dst[g]=v;c++}else if(dst[g]!==v)keep++}return c};
+  na=merge(j.active,A);nn=merge(j.notes,N);
+  const have=new Set(D.map(r=>r[0]));for(const r of j.added||[]){if(r&&r[0]&&!have.has(r[0])){D.push([String(r[0]),String(r[1]||'')]);have.add(r[0]);nd++}}
+  D.sort((a,b)=>a[1].localeCompare(b[1]));
+  try{localStorage.setItem('gtin-data',JSON.stringify(D));localStorage.setItem('gtin-active',JSON.stringify(A));localStorage.setItem('gtin-notes',JSON.stringify(N))}catch(e){}
+  idx=D.map(mk);run();
+  $('bst').textContent=`اتدمج: ${na} مادة فعالة، ${nn} وصف، ${nd} صنف جديد`+(keep?` — ${keep} اختلفوا عن الموجود فسبت اللي على الجهاز`:'')}
+ catch(err){$('bst').textContent='حصل خطأ: '+err.message}});
 
 /* ---- upload ---- */
 $('f').addEventListener('change',async e=>{const st=$('st'),file=e.target.files[0];if(!file)return;

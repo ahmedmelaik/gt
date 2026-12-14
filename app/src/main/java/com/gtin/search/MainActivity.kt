@@ -39,6 +39,21 @@ class MainActivity : ComponentActivity() {
         fileCallback = null
     }
 
+    // حفظ ملف النسخة الاحتياطية في المكان اللي تختاره (التخزين، Drive...)
+    private var pendingSave: String? = null
+    private val saveDoc = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        val txt = pendingSave
+        pendingSave = null
+        if (uri != null && txt != null) {
+            try {
+                contentResolver.openOutputStream(uri)?.use { it.write(txt.toByteArray(Charsets.UTF_8)) }
+                Toast.makeText(this, "اتحفظت النسخة الاحتياطية", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(this, "ما اتحفظتش: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     // الصفحة بتنادي Android.copy(...) عشان تنسخ الـ GTIN
     inner class Bridge {
         @JavascriptInterface
@@ -52,6 +67,14 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface
         fun theme(dark: Boolean) {
             runOnUiThread { applyTheme(dark) }
+        }
+
+        @JavascriptInterface
+        fun saveFile(name: String, content: String) {
+            runOnUiThread {
+                pendingSave = content
+                saveDoc.launch(name)
+            }
         }
 
         @JavascriptInterface
