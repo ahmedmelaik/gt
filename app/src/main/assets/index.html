@@ -5,12 +5,12 @@
 <meta name="claude:search" content="تطبيق بحث عن الأدوية بالاسم يعرض رقم GTIN مع QR ومسح باركود DataMatrix، ويقترح المادة الفعالة والبدائل من قائمة هيئة الغذاء والدواء. له وضع ليلي ببطاقات ملونة ليمونية وصفراء ومرجانية على خلفية سوداء، ووضع نهاري أبيض وبنفسجي، مع شاشة بداية متحركة.">
 <script>try{var m=localStorage.getItem('mode');if(!m)m=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.mode=m}catch(e){}</script>
 <style>
-@font-face{font-family:R;src:url(fonts/readex-pro-arabic-400-normal.woff2) format('woff2');font-weight:400;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
-@font-face{font-family:R;src:url(fonts/readex-pro-arabic-500-normal.woff2) format('woff2');font-weight:500;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
-@font-face{font-family:R;src:url(fonts/readex-pro-arabic-700-normal.woff2) format('woff2');font-weight:700;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
-@font-face{font-family:R;src:url(fonts/readex-pro-latin-400-normal.woff2) format('woff2');font-weight:400;unicode-range:U+0000-024F}
-@font-face{font-family:R;src:url(fonts/readex-pro-latin-500-normal.woff2) format('woff2');font-weight:500;unicode-range:U+0000-024F}
-@font-face{font-family:R;src:url(fonts/readex-pro-latin-700-normal.woff2) format('woff2');font-weight:700;unicode-range:U+0000-024F}
+@font-face{font-family:R;src:url(fonts/noto-kufi-arabic-arabic-400-normal.woff2) format('woff2');font-weight:400;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:R;src:url(fonts/noto-kufi-arabic-arabic-500-normal.woff2) format('woff2');font-weight:500;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:R;src:url(fonts/noto-kufi-arabic-arabic-700-normal.woff2) format('woff2');font-weight:700;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:R;src:url(fonts/ubuntu-latin-400-normal.woff2) format('woff2');font-weight:400;unicode-range:U+0000-024F,U+2000-206F,U+20AC}
+@font-face{font-family:R;src:url(fonts/ubuntu-latin-500-normal.woff2) format('woff2');font-weight:500;unicode-range:U+0000-024F,U+2000-206F,U+20AC}
+@font-face{font-family:R;src:url(fonts/ubuntu-latin-700-normal.woff2) format('woff2');font-weight:700;unicode-range:U+0000-024F,U+2000-206F,U+20AC}
 :root{--lime:#CFDD7F;--yel:#F6C94C;--cor:#EE6352;--gry:#E4E4E4;--pur:#7C5CFC;--navy:#231C45}
 [data-mode=dark]{color-scheme:dark;--bg:#141414;--bg2:#1E1E1E;--ink:#F4F4F4;--mute:#9A9A9A;--line:#2C2C2C;--card:#1E1E1E;--field:#262626;--acc:var(--yel);--accInk:#111}
 [data-mode=light]{color-scheme:light;--bg:#F5F3FF;--bg2:#FFFFFF;--ink:#16132B;--mute:#7A7690;--line:#ECE9F7;--card:#FFFFFF;--field:#F1EEFB;--acc:var(--pur);--accInk:#fff}
@@ -20,7 +20,7 @@ body{margin:0;color:var(--ink);font:16px/1.5 R,system-ui,sans-serif;overflow-x:c
 button,input{font:inherit;color:inherit}
 .ltr{direction:ltr;unicode-bidi:isolate}
 [hidden]{display:none!important}
-.mono{font-family:ui-monospace,"Roboto Mono",monospace;letter-spacing:.5px}
+.mono{font-family:R,ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:.6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
@@ -123,7 +123,7 @@ main{padding-bottom:120px}
 .lh h2{margin:0;font-size:20px}
 .lh span{color:var(--mute);font-size:14px}
 .c{border-radius:26px;padding:16px 16px 12px;margin-bottom:12px;color:#111;cursor:pointer;position:relative;direction:ltr}
-.c .d{direction:rtl;text-align:right}
+.c .d{unicode-bidi:plaintext;text-align:left}
 .c .hd{display:flex;gap:12px;align-items:flex-start}
 .c .n{flex:1;font-weight:700;font-size:18px;line-height:1.25;direction:ltr;text-align:left;overflow-wrap:anywhere;padding-top:4px}
 .c .ic{display:none}
@@ -345,6 +345,13 @@ $('dclose').addEventListener('click',()=>dlg.close());
 dlg.addEventListener('close',saveNote);
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $('dcopy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(cur);b.textContent='اتنسخ ✓'}catch(err){b.textContent=cur}setTimeout(()=>b.textContent='نسخ الرقم',1400)});
+
+/* ---- الربط الجاهز (links.json): بيملأ اللي مش مربوط على الجهاز بس ---- */
+fetch('links.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;let c=0;
+ for(const[g,v]of Object.entries(j.active||{}))if(v&&!A[g]){A[g]=v;c++}
+ for(const[g,v]of Object.entries(j.notes||{}))if(v&&!N[g]){N[g]=v;c++}
+ const have=new Set(D.map(r=>r[0]));for(const r of j.added||[])if(r&&r[0]&&!have.has(r[0])){D.push([String(r[0]),String(r[1]||'')]);c++}
+ if(c){D.sort((a,b)=>a[1].localeCompare(b[1]));idx=D.map(mk);run()}}).catch(()=>{});
 
 /* ---- SFDA ---- */
 let S=[],SCI=[],AL=[];
