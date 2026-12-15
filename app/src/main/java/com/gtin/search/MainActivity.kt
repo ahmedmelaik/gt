@@ -99,6 +99,18 @@ class MainActivity : ComponentActivity() {
         }
 
         @JavascriptInterface
+        fun themeColor(hex: String, lightBars: Boolean) {
+            runOnUiThread {
+                val bg = try { Color.parseColor(hex) } catch (e: Exception) { Color.parseColor("#141414") }
+                web.setBackgroundColor(bg); root.setBackgroundColor(bg); window.decorView.setBackgroundColor(bg)
+                WindowInsetsControllerCompat(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = lightBars
+                    isAppearanceLightNavigationBars = lightBars
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun saveFile(name: String, content: String) {
             runOnUiThread {
                 pendingSave = content

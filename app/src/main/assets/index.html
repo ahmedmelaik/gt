@@ -13,6 +13,7 @@
 @font-face{font-family:R;src:url(fonts/ubuntu-latin-700-normal.woff2) format('woff2');font-weight:700;unicode-range:U+0000-024F,U+2000-206F,U+20AC}
 :root{--lime:#CFDD7F;--yel:#F6C94C;--cor:#EE6352;--gry:#E4E4E4;--pur:#7C5CFC;--navy:#231C45}
 [data-mode=dark]{color-scheme:dark;--bg:#141414;--bg2:#1E1E1E;--ink:#F4F4F4;--mute:#9A9A9A;--line:#2C2C2C;--card:#1E1E1E;--field:#262626;--acc:var(--yel);--accInk:#111}
+[data-mode=teal]{color-scheme:dark;--lime:#FBF1DA;--yel:#F2B94B;--cor:#EC7C7F;--gry:#CFE7DF;--bg:#2B6F63;--bg2:#2F7768;--ink:#FFF8E9;--mute:#CBE4DC;--line:#3F8779;--card:#33796C;--field:#3A8274;--acc:#F2B94B;--accInk:#1E2B28;--deep:#1E4F46}
 [data-mode=light]{color-scheme:light;--bg:#F5F3FF;--bg2:#FFFFFF;--ink:#16132B;--mute:#7A7690;--line:#ECE9F7;--card:#FFFFFF;--field:#F1EEFB;--acc:var(--pur);--accInk:#fff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg)}
@@ -22,6 +23,13 @@ button,input{font:inherit;color:inherit}
 [hidden]{display:none!important}
 .mono{font-family:R,ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:.6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ---- الثيم الزمرّدي ---- */
+[data-mode=teal] body{background:linear-gradient(118deg,transparent 0 30%,#ffffff0d 30% 42%,transparent 42% 64%,#ffffff0a 64% 70%,transparent 70%) fixed,var(--bg)}
+.thm{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.thm button{border:0;border-radius:22px;padding:10px 8px 12px;background:var(--bg2);color:var(--ink);cursor:pointer;font-weight:500;display:grid;gap:8px;justify-items:center}
+.thm button i{display:flex;gap:4px;align-items:flex-end;justify-content:center;width:100%;height:58px;border-radius:16px;padding:10px;box-shadow:inset 0 0 0 1px #0002}
+.thm button b{width:16px;border-radius:8px}.thm b:nth-child(1){height:60%}.thm b:nth-child(2){height:85%}.thm b:nth-child(3){height:45%}
+.thm button.on{outline:3px solid var(--acc);outline-offset:-3px}
 </style></head><body>
 
 <!-- ===== Splash ===== -->
@@ -234,7 +242,7 @@ label.up input{display:none}
 </style>
 <main class="w">
  <div class="lh"><h2>أدويتك</h2><span id="count"></span></div>
- <div class="flt" id="flt"><button data-f="all">الكل</button><button data-f="un">غير موفّق</button><button data-f="ok">موفّق</button><button data-f="rv">للمراجعة <i id="rvN"></i></button><button data-f="fav">★ المفضلة</button></div>
+ <div class="flt" id="flt"><button data-f="all">الكل</button><button data-f="un">غير موفّق</button><button data-f="ok">موفّق</button><button data-f="np">بدون صنف <i id="npN"></i></button><button data-f="rv">للمراجعة <i id="rvN"></i></button><button data-f="fav">★ المفضلة</button></div>
  <div id="most"></div>
  <div class="az" id="az"></div>
  <div id="list"></div>
@@ -353,12 +361,38 @@ dialog.full[open]{animation:slidein .3s cubic-bezier(.2,.9,.3,1)}@keyframes slid
 .dif.up{background:#E0475F22;color:#B3243B}.dif.dn{background:#18A57B22;color:#0E7A59}.dif.eq{background:#0000001a}
 .bset{display:flex;gap:10px;margin-top:10px}.bset button{flex:1;height:46px;border-radius:23px;border:0;cursor:pointer;background:var(--field);color:var(--ink);font-size:14px}
 </style>
+<style>
+[data-mode=teal] .ib{background:#ffffff1f;color:var(--ink)}
+[data-mode=teal] #q{background:var(--lime);color:#1E2B28}[data-mode=teal] #q::placeholder{color:#1E2B2899}[data-mode=teal] .sbox svg{color:#1E2B2899}
+[data-mode=teal] .sum{background:repeating-linear-gradient(135deg,#0000000d 0 10px,transparent 10px 22px),var(--lime);color:#1E2B28;border-radius:34px}
+[data-mode=teal] .ring2 .fg{stroke:var(--deep)}[data-mode=teal] .ring2 .tr{stroke:#1E4F4626}
+[data-mode=teal] #auto{background:var(--deep);color:#FFF8E9}
+[data-mode=teal] .c{border-radius:30px;box-shadow:0 6px 0 #0000001f}
+[data-mode=teal] .c .bt{background:repeating-linear-gradient(135deg,#00000012 0 8px,transparent 8px 18px),#ffffffa6}
+[data-mode=teal] .cp{background:var(--deep)}[data-mode=teal] .stg{background:var(--deep)}
+[data-mode=teal] .tag{background:#1E4F461f}[data-mode=teal] .auto{background:var(--deep);color:var(--yel)}
+[data-mode=teal] .star.on{color:var(--deep)}
+[data-mode=teal] .flt button,[data-mode=teal] .az button,[data-mode=teal] .mst button{background:#ffffff1f;color:var(--ink)}
+[data-mode=teal] .flt button.on,[data-mode=teal] .az button.on{background:var(--lime);color:#1E2B28}
+[data-mode=teal] #fab{background:var(--cor);color:#1E2B28;box-shadow:0 10px 0 #0000002e}
+[data-mode=teal] .upn a{background:var(--deep)}
+[data-mode=teal] #toast{background:var(--deep)}[data-mode=teal] #toast button{background:var(--lime)}
+[data-mode=teal] #hdlg,[data-mode=teal] #sdlg{background:var(--bg)}
+[data-mode=teal] #sdlg .bk{background:#ffffff14}[data-mode=teal] .chg{background:#ffffff14}
+[data-mode=teal] #sdlg .bkl,[data-mode=teal] #sdlg .bkb button.alt,[data-mode=teal] #sdlg .bset button{background:#ffffff1f;color:var(--ink)}
+[data-mode=teal] .sw i{background:#ffffff33}
+[data-mode=teal] .btns button.pri,[data-mode=teal] .chips button{background:var(--deep)}
+[data-mode=teal] .lk a{background:#1E4F4626}
+[data-mode=teal] .hl li{background:#ffffff1a}
+[data-mode=teal] .badge{background:linear-gradient(135deg,var(--lime),var(--yel))}
+[data-mode=teal] .ring{border-color:var(--lime)}
+</style>
 <div id="toast"><span id="tmsg"></span><button id="tact" hidden></button></div>
 <dialog id="sdlg" class="full"><div class="sh-in">
  <div class="shd"><button class="ib" id="sback" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><h2>الإعدادات</h2></div>
 
- <div class="bk"><h3>الشكل</h3><p>الوضع الليلي أو النهاري للتطبيق.</p>
-  <div class="bkb"><button id="mDark" type="button" class="alt">ليلي</button><button id="mLight" type="button" class="alt">نهاري</button></div></div>
+ <div class="bk"><h3>الثيم</h3><p>اختار شكل التطبيق. زرار الثيم اللي فوق بيلف بينهم.</p>
+  <div class="thm"><button data-m="dark" type="button"><i style="background:#141414"><b style="background:#CFDD7F"></b><b style="background:#F6C94C"></b><b style="background:#EE6352"></b></i>ليلي</button><button data-m="light" type="button"><i style="background:#F5F3FF"><b style="background:#fff"></b><b style="background:#231C45"></b><b style="background:#7C5CFC"></b></i>نهاري</button><button data-m="teal" type="button"><i style="background:#2B6F63"><b style="background:#FBF1DA"></b><b style="background:#EC7C7F"></b><b style="background:#F2B94B"></b></i>زمرّدي</button></div></div>
 
  <div class="bk" id="nset"><h3>إشعارات الانتهاء</h3><p>إشعار على الموبايل قبل انتهاء أي صنف مسحته بـ 3 شهور، حتى لو التطبيق مقفول.</p>
   <label class="sw"><span>تشغيل الإشعارات</span><input type="checkbox" id="nOn"><i></i></label>
@@ -454,11 +488,13 @@ const fmtP=p=>{const v=parseFloat(String(p).replace(/,/g,''));return isNaN(v)?p:
 /* ---- mode ---- */
 const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
-function setMode(m,save){document.documentElement.dataset.mode=m;$('mode').innerHTML=m==='dark'?SUN:MOON;
+const THEMES=['dark','light','teal'],TBG={dark:'#141414',light:'#F5F3FF',teal:'#2B6F63'};
+const LEAF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15z"/><path d="M5 19l8-8"/></svg>';
+function setMode(m,save){if(!THEMES.includes(m))m='dark';document.documentElement.dataset.mode=m;$('mode').innerHTML=m==='dark'?SUN:m==='light'?LEAF:MOON;
  if(save)try{localStorage.setItem('mode',m)}catch(e){}
- try{window.Android&&Android.theme&&Android.theme(m==='dark')}catch(e){}}
+ try{if(window.Android&&Android.themeColor)Android.themeColor(TBG[m],m==='light');else if(window.Android&&Android.theme)Android.theme(m!=='light')}catch(e){}}
 setMode(document.documentElement.dataset.mode||'dark');
-$('mode').addEventListener('click',()=>setMode(document.documentElement.dataset.mode==='dark'?'light':'dark',true));
+$('mode').addEventListener('click',()=>{const m=document.documentElement.dataset.mode;setMode(THEMES[(THEMES.indexOf(m)+1)%3],true);if(window.syncModeBtns)syncModeBtns()});
 
 /* ---- splash ---- */
 const sp=$('splash');
@@ -490,14 +526,14 @@ function fuzzy(i,ws){let tot=0;for(const w of ws){if(has(i,w))continue;if(w.leng
 let fuzzyN=0;
 function run(){const ws=words(),qs=ws.join(' ');hits=[];fuzzyN=0;if(TK.length!==D.length||IDN.length!==D.length)toks();const sc=new Map();
  D.forEach((r,i)=>{
-  if(fS==='un'&&A[r[0]])return;if(fS==='ok'&&!A[r[0]])return;if(fS==='rv'&&!Z.has(r[0]))return;if(fS==='fav'&&!F.has(r[0]))return;if(fL&&letter(r[1])!==fL)return;
+  if(fS==='un'&&A[r[0]])return;if(fS==='ok'&&!A[r[0]])return;if(fS==='rv'&&!Z.has(r[0]))return;if(fS==='np'&&!(A[r[0]]&&!price(N[r[0]])))return;if(fS==='fav'&&!F.has(r[0]))return;if(fL&&letter(r[1])!==fL)return;
   if(!ws.length){hits.push(r);return}
   const nm=norm(r[1]),nb=ws.filter(w=>/^\d/.test(w)&&!nm.includes(w)).length*.3;
   if(ws.every(w=>has(i,w))){sc.set(r,(nm.startsWith(qs)?0:TK[i].some(t=>t.startsWith(ws[0]))?1:2)+nb);hits.push(r);return}
   const f=fuzzy(i,ws);if(f>=0){sc.set(r,3+f+nb);hits.push(r);fuzzyN++}});
  if(ws.length)hits.sort((a,b)=>(sc.get(a)-sc.get(b))||a[1].localeCompare(b[1]));
  if(!ws.length&&fS==='all'&&!fL&&F.size)hits.sort((a,b)=>F.has(b[0])-F.has(a[0]));
- $('rvN').textContent=Z.size?'('+Z.size+')':'';most(!ws.length&&fS==='all'&&!fL);
+ $('rvN').textContent=Z.size?'('+Z.size+')':'';{const k=D.filter(r=>A[r[0]]&&!price(N[r[0]])).length;$('npN').textContent=k?'('+k+')':''}most(!ws.length&&fS==='all'&&!fL);
  const filtered=ws.length||fS!=='all'||fL;
  cnt.textContent=(filtered?hits.length.toLocaleString('en')+' من '+D.length.toLocaleString('en'):D.length.toLocaleString('en')+' صنف')+(fuzzyN?(fuzzyN===hits.length?' · تطابق تقريبي':' · منهم '+fuzzyN+' تقريبي'):'');
  for(const b of document.querySelectorAll('#flt button'))b.classList.toggle('on',b.dataset.f===fS);
@@ -506,7 +542,7 @@ function most(show){const el=$('most');const top=Object.entries(U).filter(([g,c]
  if(!show||!top.length){el.innerHTML='';return}
  el.innerHTML='<div class="mst"><h4>الأكثر استخدامًا</h4><div>'+top.map(([g])=>`<button data-g="${esc(g)}">${esc((D.find(r=>r[0]===g)||[,g])[1])}</button>`).join('')+'</div></div>'}
 $('most').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openQR(b.dataset.g,null,COLS[1])});
-const inF=r=>fS==='all'||(fS==='un'?!A[r[0]]:fS==='ok'?!!A[r[0]]:fS==='rv'?Z.has(r[0]):F.has(r[0]));
+const inF=r=>fS==='all'||(fS==='un'?!A[r[0]]:fS==='ok'?!!A[r[0]]:fS==='np'?(A[r[0]]&&!price(N[r[0]])):fS==='rv'?Z.has(r[0]):F.has(r[0]));
 function azBar(){const pool=D.filter(inF);const cnt={};for(const r of pool){const l=letter(r[1]);cnt[l]=(cnt[l]||0)+1}
  const L=Object.keys(cnt).sort((a,b)=>a==='#'?1:b==='#'?-1:a.localeCompare(b));
  $('az').innerHTML=(fL?'<button class="x" data-l="">كل الحروف ✕</button>':'')+L.map(l=>`<button data-l="${l}" class="${l===fL?'on':''}" title="${cnt[l]}">${l}</button>`).join('')}
@@ -529,7 +565,7 @@ const so=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))more()},{
 function render(ws){lastWs=ws;
  shown=Math.min(Math.max(shown,40),Math.max(hits.length,40));
  list.innerHTML=hits.length?hits.slice(0,shown).map((r,i)=>card(r,i,ws)).join('')+(shown<hits.length?'<div id="sent"></div>':'')
- :'<div class="empty">'+(fS==='rv'?'مفيش أصناف للمراجعة.':fS==='fav'?'مفيش مفضلة لسه. اضغط على النجمة في أي صنف.':'مفيش نتايج. جرّب جزء تاني من الاسم أو امسح العلبة.')+'</div>';
+ :'<div class="empty">'+(fS==='rv'?'مفيش أصناف للمراجعة.':fS==='np'?'كل الأصناف الموفّقة متحدد لها صنف وسعر.':fS==='fav'?'مفيش مفضلة لسه. اضغط على النجمة في أي صنف.':'مفيش نتايج. جرّب جزء تاني من الاسم أو امسح العلبة.')+'</div>';
  {const ns=$('sent');if(ns)so.observe(ns)}
  for(const c of list.querySelectorAll('.c'))io?io.observe(c):c.classList.add('in');
 }
@@ -658,10 +694,10 @@ function alts(){const el=$('alts'),v=da.value.trim().toUpperCase();
  if(!v||!S.length){el.innerHTML='';return}
  const b=brand(curName).toUpperCase(),own=r=>b&&r[1].toUpperCase().startsWith(b);
  const m=S.filter(r=>r[0].toUpperCase()===v);if(!m.length){el.innerHTML='';return}
- const pv=r=>{const v=parseFloat(r[4]);return isNaN(v)?1e9:v};m.sort((x,y)=>pv(x)-pv(y));AL=m.slice(0,150);
+ const pv=r=>{const v=parseFloat(r[4]);return isNaN(v)?1e9:v};m.sort((x,y)=>(own(y)-own(x))||(pv(x)-pv(y)));AL=m.slice(0,150);
  const cp=parseFloat(price(dd.value)||((SID.get(I[cur])||[])[4])||'');
  const dif=r=>{const v=parseFloat(r[4]);if(isNaN(v)||isNaN(cp))return '';const d=v-cp;return Math.abs(d)<.005?'<span class="dif eq">نفس السعر</span>':`<span class="dif ${d>0?'up':'dn'}">${d>0?'+':'−'}${Math.abs(d).toFixed(2)}</span>`};
- el.innerHTML=`<h3>البدائل من الأرخص للأغلى (${m.length})</h3><div class="hint">اضغط على الصنف المطابق عشان يتسجل وصفه</div><ul>`+AL.map((r,i)=>`<li data-i="${i}" class="${own(r)?'me':''}">${dif(r)}${esc(r[1])}<small>${esc(pdesc(r))}</small>${(r[12]||r[13])?`<small>${esc([r[12],r[13]].filter(Boolean).join(' · '))}</small>`:''}</li>`).join('')+'</ul>'}
+ el.innerHTML=`<h3>نفس الاسم الأول، وبعده البدائل من الأرخص (${m.length})</h3><div class="hint">اضغط على الصنف المطابق عشان يتسجل وصفه</div><ul>`+AL.map((r,i)=>`<li data-i="${i}" class="${own(r)?'me':''}">${dif(r)}${esc(r[1])}<small>${esc(pdesc(r))}</small>${(r[12]||r[13])?`<small>${esc([r[12],r[13]].filter(Boolean).join(' · '))}</small>`:''}</li>`).join('')+'</ul>'}
 $('sug').addEventListener('click',e=>{const c=e.target.closest('button');if(!c)return;da.value=c.dataset.s;links();sug()});
 $('alts').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li)return;const r=AL[+li.dataset.i];
  da.value=r[0];dd.value=r[1]+' — '+pdesc(r);I[cur]=r[5];saveI();showPrice(dd.value);links();sug();const n=$('alts').querySelector(`li[data-i="${li.dataset.i}"]`);if(n)n.classList.add('pick')});
@@ -697,9 +733,9 @@ function wrapText(ctx,t,x,y,maxW,lh,maxL){const w=String(t).split(' ');let line=
  for(let i=0;i<w.length;i++){const test=line?line+' '+w[i]:w[i];if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,y);y+=lh;line=w[i];if(++n>=maxL-1){line=w.slice(i).join(' ');break}}else line=test}
  ctx.fillText(line,x,y);return y+lh}
 $('dshare').addEventListener('click',async()=>{const W=1080,Hh=1350,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d');
- const dark=document.documentElement.dataset.mode==='dark';const css=getComputedStyle(document.documentElement);
+ const dark=document.documentElement.dataset.mode!=='light';const css=getComputedStyle(document.documentElement);
  const bgc=dark?(curCol.startsWith('var')?css.getPropertyValue(curCol.slice(4,-1)).trim():curCol):'#FFFFFF';
- x.fillStyle=dark?'#141414':'#F5F3FF';x.fillRect(0,0,W,Hh);
+ x.fillStyle=TBG[document.documentElement.dataset.mode]||'#141414';x.fillRect(0,0,W,Hh);
  x.fillStyle=bgc||'#CFDD7F';x.beginPath();x.roundRect(50,50,W-100,Hh-100,70);x.fill();
  const ink=dark?'#111':'#16132B';x.fillStyle=ink;x.textAlign='left';x.direction='ltr';
  x.font='700 64px R, sans-serif';let y=wrapText(x,curName||cur,110,180,W-220,76,3);
@@ -762,11 +798,11 @@ $('xCur').addEventListener('click',()=>exportXlsx(hits,'list'));
 
 /* ---- صفحة الإعدادات ---- */
 const sdlg=$('sdlg');
-function syncModeBtns(){const m=document.documentElement.dataset.mode;$('mDark').classList.toggle('on',m==='dark');$('mLight').classList.toggle('on',m==='light')}
+function syncModeBtns(){const m=document.documentElement.dataset.mode;for(const b of document.querySelectorAll('.thm button'))b.classList.toggle('on',b.dataset.m===m)}
+window.syncModeBtns=syncModeBtns;
 $('setB').addEventListener('click',()=>{syncModeBtns();notifUI();sdlg.showModal();sdlg.scrollTop=0});
 $('sback').addEventListener('click',()=>sdlg.close());
-$('mDark').addEventListener('click',()=>{setMode('dark',true);syncModeBtns()});
-$('mLight').addEventListener('click',()=>{setMode('light',true);syncModeBtns()});
+document.querySelector('.thm').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setMode(b.dataset.m,true);syncModeBtns()}});
 $('about').textContent='دليل الأدوية · GTIN'+(window.Android&&Android.versionCode?' · build '+Android.versionCode():'');
 
 /* ---- إشعارات الانتهاء ---- */
