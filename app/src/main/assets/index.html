@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" data-mode="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>بحث GTIN</title>
+<title>GTIN Search</title>
 <meta name="claude:search" content="تطبيق بحث عن الأدوية بالاسم يعرض رقم GTIN مع QR ومسح باركود DataMatrix، ويقترح المادة الفعالة والبدائل من قائمة هيئة الغذاء والدواء. له وضع ليلي ببطاقات ملونة ليمونية وصفراء ومرجانية على خلفية سوداء، ووضع نهاري أبيض وبنفسجي، مع شاشة بداية متحركة.">
 <script>try{var m=localStorage.getItem('mode');if(!m)m=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.mode=m}catch(e){}</script>
 <style>
@@ -73,7 +73,7 @@ button,input{font:inherit;color:inherit}
     <g clip-path="url(#cap)"><rect class="shine" x="10" y="36" width="12" height="40" fill="#fff" opacity=".45" transform="skewX(-20)"/></g>
    </g></svg>
  </div>
- <div class="name"><span style="animation-delay:.62s">G</span><span style="animation-delay:.68s">T</span><span style="animation-delay:.74s">I</span><span style="animation-delay:.8s">N</span><b class="badge">دليل الأدوية</b></div>
+ <div class="name"><span style="animation-delay:.62s">G</span><span style="animation-delay:.68s">T</span><span style="animation-delay:.74s">I</span><span style="animation-delay:.8s">N</span><b class="badge">Search</b></div>
 </div></div>
 
 <!-- ===== Header ===== -->
@@ -108,7 +108,7 @@ header{padding:22px 0 8px}
 <header class="w">
  <div class="top">
   <svg class="mini" viewBox="20 20 68 68" aria-hidden="true"><rect x="20" y="20" width="68" height="68" rx="20" fill="#1B1B1D"/><g transform="rotate(-40 54 54)"><path d="M38 42H54V66H38A12 12 0 0 1 38 42Z" fill="#F6C94C"/><path d="M54 42H70A12 12 0 0 1 70 66H54Z" fill="#CFDD7F"/><path fill="#1B1B1D" d="M59 47h2.4v14H59zM63.4 47h1.2v14h-1.2zM66.4 47H69v14h-2.6zM70.8 47H72v14h-1.2z"/></g></svg>
-  <div class="t"><h1>دليل الأدوية</h1><p>ابحث بالاسم أو الـ GTIN أو المادة الفعالة</p></div>
+  <div class="t"><h1 class="ltr">GTIN Search</h1><p>ابحث بالاسم أو الـ GTIN أو المادة الفعالة</p></div>
   <button class="ib" id="histB" aria-label="سجل المسح والانتهاء"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><i id="histN" class="bdg" hidden></i></button>
   <button class="ib" id="updI" aria-label="تحديث الأسعار"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L3 9"/><path d="M3 4v5h5M4 13a8 8 0 0 0 14.6 4.5L21 15"/><path d="M21 20v-5h-5"/></svg></button>
   <button class="ib" id="mode" aria-label="تغيير الوضع الليلي والنهاري"></button>
@@ -158,11 +158,6 @@ main{padding-bottom:120px}
 .flt i{font-style:normal;opacity:.8}
 .c .bt .mono{flex:none}.c .bt .tag{min-width:0;flex:0 1 auto}
 #hdlg .btns button{background:var(--field);color:var(--ink)}#hdlg .btns button.pri{background:var(--acc);color:var(--accInk)}
-.adb{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border-radius:22px;background:var(--card);font-size:14px}
-[data-mode=light] .adb{background:#fff;box-shadow:0 6px 18px #7c5cfc14}
-.adb span{flex:1;line-height:1.4}.adb button{flex:none;height:42px;border-radius:21px;border:0;padding:0 16px;background:var(--acc);color:var(--accInk);font-weight:700;cursor:pointer}
-#dadel{margin-top:10px;border-radius:16px;padding:8px 12px;background:#ffffff8c;font-size:13px;direction:auto}
-[data-mode=light] #dadel{background:var(--field)}
 .mst{margin:0 0 12px}.mst h4{margin:0 0 6px;font-size:14px;color:var(--mute);font-weight:500}
 .mst div{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;direction:ltr}
 .mst button{flex:none;height:40px;border-radius:20px;border:0;padding:0 14px;background:var(--field);cursor:pointer;font-size:13px;font-weight:500;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -249,7 +244,6 @@ label.up input{display:none}
  <div class="lh"><h2>أدويتك</h2><span id="count"></span></div>
  <div class="flt" id="flt"><button data-f="all">الكل</button><button data-f="un">غير موفّق</button><button data-f="ok">موفّق</button><button data-f="np">بدون صنف <i id="npN"></i></button><button data-f="rv">للمراجعة <i id="rvN"></i></button><button data-f="fav">★ المفضلة</button></div>
  <div id="most"></div>
- <div id="adelB"></div>
  <div class="az" id="az"></div>
  <div id="list"></div>
 </main>
@@ -317,7 +311,6 @@ dialog::backdrop{background:#000a}
  <div class="grab"></div>
  <div class="dtop"><div id="dn"></div><button class="star" id="dstar" aria-label="مفضلة"></button></div>
  <div id="dpr" hidden></div>
- <div id="dadel" hidden></div>
  <div id="dauto" hidden>اتوفّق تلقائي — راجع المادة والوصف، وبعدين اضغط "تم" أو "التالي" عشان يتأكد.</div>
  <div id="si" class="si" hidden></div>
  <label class="fl" id="newl" hidden>الدوا ده مش في القايمة، اكتب اسمه عشان يتضاف<input id="dnew" dir="ltr" placeholder="اسم الدوا"></label>
@@ -419,9 +412,7 @@ dialog.full[open]{animation:slidein .3s cubic-bezier(.2,.9,.3,1)}@keyframes slid
   <label class="bkl up2">رفع ملف Excel من رصد<input type="file" id="f" accept=".xlsx,.xls,.csv"></label>
   <div id="st" class="hint"></div></div>
 
- <div class="bk"><h3>التوفيق من صيدليات عادل</h3><p>التطبيق بيدوّر بالباركود في موقع عادل (من خلال رابط البحث اللي الموقع معلن عنه للبرامج)، وبيطابق الاسم اللي يرجع مع قايمة الهيئة.</p>
-  <div class="bkb"><button id="adelCopy" type="button" class="alt">نسخ آخر رد من عادل</button></div><div id="adelSt" class="hint"></div></div>
- <div class="bk"><h3>عن التطبيق</h3><p id="about">دليل الأدوية · GTIN</p></div>
+ <div class="bk"><h3>عن التطبيق</h3><p id="about">GTIN Search</p></div>
 </div></dialog>
 <dialog id="hdlg"><div class="sh-in"><div class="grab"></div>
  <h2>سجل المسح</h2><div class="hint">الأصناف اللي مسحتها بالكاميرا وتواريخ انتهائها</div>
@@ -546,7 +537,7 @@ function run(){const ws=words(),qs=ws.join(' ');hits=[];fuzzyN=0;if(TK.length!==
  const filtered=ws.length||fS!=='all'||fL;
  cnt.textContent=(filtered?hits.length.toLocaleString('en')+' من '+D.length.toLocaleString('en'):D.length.toLocaleString('en')+' صنف')+(fuzzyN?(fuzzyN===hits.length?' · تطابق تقريبي':' · منهم '+fuzzyN+' تقريبي'):'');
  for(const b of document.querySelectorAll('#flt button'))b.classList.toggle('on',b.dataset.f===fS);
- $('sum').classList.toggle('on',fS==='un');azBar();render(ws);summary();if(window.adelBanner)adelBanner()}
+ $('sum').classList.toggle('on',fS==='un');azBar();render(ws);summary()}
 function most(show){const el=$('most');const top=Object.entries(U).filter(([g,c])=>c>1&&D.some(r=>r[0]===g)).sort((a,b)=>b[1]-a[1]).slice(0,10);
  if(!show||!top.length){el.innerHTML='';return}
  el.innerHTML='<div class="mst"><h4>الأكثر استخدامًا</h4><div>'+top.map(([g])=>`<button data-g="${esc(g)}">${esc((D.find(r=>r[0]===g)||[,g])[1])}</button>`).join('')+'</div></div>'}
@@ -594,13 +585,12 @@ function links(){const a=da.value.trim(),t=a||brand(curName),e=encodeURIComponen
  const L=[['الاسم العلمي والعبوة على موقع الهيئة','https://www.sfda.gov.sa/ar/drugs-list?TradeName='+e(brand(curName)),1],
  ['التداخلات الدوائية','https://www.drugs.com/search.php?searchterm='+e(t),1],
  ['الجرعات (DailyMed)','https://dailymed.nlm.nih.gov/dailymed/search.cfm?query='+e(t),1],
- ['ابحث في النهدي','https://www.nahdionline.com/ar-sa/search?query='+e(brand(curName)||t),!!(curName||t)],
- ['باركود في صيدليات عادل','https://adel-online.com/ar/search?q='+e(cur.replace(/^0(?=\d{13}$)/,'')),!!cur]];
+ ['ابحث في النهدي','https://www.nahdionline.com/ar-sa/search?query='+e(brand(curName)||t),!!(curName||t)]];
  $('lk').innerHTML=L.map(([x,u,on])=>`<a href="${esc(u)}" target="_blank" rel="noopener"${on?'':' class="off"'}>${x}</a>`).join('')}
 da.addEventListener('input',()=>{links();sug()});
 let before=null,confirmF=false,curCol='';
 function openQR(g,scan,col){cur=g;curCol=col||'var(--cor)';const r=D.find(x=>x[0]===g);before=snap(g);U[g]=(U[g]||0)+1;SV('gtin-use',U);
- $('dauto').hidden=!Z.has(g);{const ad=(typeof AD!=='undefined')&&AD[g];$('dadel').hidden=!ad;if(ad)$('dadel').textContent='اسمه عند عادل: '+ad}$('dstar').innerHTML=STAR;$('dstar').classList.toggle('on',F.has(g));
+ $('dauto').hidden=!Z.has(g);$('dstar').innerHTML=STAR;$('dstar').classList.toggle('on',F.has(g));
  dlg.style.setProperty('--sheet',col||'var(--cor)');
  $('si').hidden=!scan;if(scan)$('si').innerHTML=scanInfo(scan);
  $('newl').hidden=!!r;$('dnew').value='';
@@ -657,52 +647,6 @@ function autoMatch(){if(!S.length){toast('قايمة الهيئة لسه بتت�
  saveAll();idx=D.map(mk);TK=[];IDN=[];fS='rv';shown=40;run();
  pushUndo(undoL,`اتوفّق ${nA} صنف تلقائي (${nN} بالوصف) — راجعهم`)}
 $('auto').addEventListener('click',e=>{e.stopPropagation();autoMatch()});
-
-/* ---- التوفيق من صيدليات عادل ---- */
-let AD=LS('gtin-adel',{});const saveAD=()=>SV('gtin-adel',AD);
-const hasT=()=>!!(window.Android&&Android.fetchText);
-function getText(url){return new Promise(res=>{const rid=++tn;tq[rid]=res;Android.fetchText(rid,url);setTimeout(()=>{if(tq[rid]){delete tq[rid];res(null)}},40000)})}
-const ean=g=>String(g).replace(/^0(?=\d{13}$)/,'');
-function parseAdel(md){if(!md)return null;const t=String(md);
- let name='',m;
- const L=[...t.matchAll(/\[([^\]]{3,160})\]\((https?:\/\/(?:www\.)?adel-online\.com\/[^)\s]+)\)/g)].filter(x=>/\/p\d+|product/i.test(x[2])||!/\/(category|c\d+|brands?|cart|login|ar|en)\/?$/i.test(x[2]));
- if(L.length)name=L[0][1];
- if(!name&&(m=t.match(/^#{1,4}\s+(.{3,160})$/m))&&!/بحث|search|نتائج|results/i.test(m[1]))name=m[1];
- if(!name&&(m=t.match(/^\s*(?:\d+\.|[-*])\s+\**([^*\n]{3,160})\**/m)))name=m[1];
- name=name.replace(/[*_`#]/g,'').trim();if(!name)return null;
- const pm=t.slice(t.indexOf(name)).match(/(\d+(?:[.,]\d+)?)\s*(?:ر\.?\s?س|SAR|ريال)/i);
- return {name,price:pm?pm[1].replace(',','.'):''}}
-function matchName(nm){const by=new Map();for(const r of S){const b=brand(r[1]).toUpperCase();if(!by.has(b))by.set(b,[]);by.get(b).push(r)}
- const words=(String(nm).toUpperCase().match(/[A-Z][A-Z0-9\-]{2,}/g)||[]).map(w=>w.split('-')[0]);
- let c=null;for(const w of words){if(by.has(w)){c=by.get(w);break}}if(!c)return null;
- const ns=new Set(nums(nm));
- if(ns.size){const c2=c.filter(r=>{const s=nums(r[2]);return s.length&&s.every(x=>ns.has(x))});if(c2.length)c=c2}
- const scis=new Set(c.map(r=>r[0]));if(scis.size!==1)return null;
- const pk=c.filter(r=>r[8]&&ns.has(Number(r[8])));const c3=pk.length?pk:c;
- const keys=new Set(c3.map(r=>[r[2],r[3],r[7],r[8],r[9]].join('|')));
- return {sci:c[0][0],row:(c3.length===1||keys.size===1)?c3[0]:null}}
-let adelBusy=false;
-window.adelBanner=adelBanner;function adelBanner(){const el=$('adelB');if(!hasT()||!(fS==='un'||fS==='np')||!hits.length){el.innerHTML='';return}
- el.innerHTML=`<div class="adb"><span>دوّر على الـ ${hits.length} صنف دول بالباركود في صيدليات عادل، وطابقهم مع قايمة الهيئة.</span><button id="adelGo">${adelBusy?'شغال…':'ابدأ'}</button></div>`}
-$('adelB').addEventListener('click',async e=>{if(!e.target.closest('#adelGo')||adelBusy)return;if(!S.length){toast('قايمة الهيئة لسه بتتحمّل');return}
- adelBusy=true;adelBanner();const list=hits.map(r=>r[0]),undoL=[];let done=0,found=0,nA=0,nP=0,miss=0,raw=null;
- toast(`بيدوّر في عادل… 0/${list.length}`,null,null,0);let i=0;
- const worker=async()=>{while(i<list.length&&adelBusy){const g=list[i++];
-   const t=await getText('https://adel-online.com/.well-known/search?q='+encodeURIComponent(ean(g)));if(t&&!raw)raw=t;
-   const p=parseAdel(t);
-   if(p){found++;AD[g]=p.name+(p.price?' · '+p.price+' ر.س':'');const mm=matchName(p.name);
-    if(mm&&(!A[g]||(A[g]&&!price(N[g])&&mm.row&&mm.row[0].toUpperCase()===A[g].toUpperCase()))){
-     undoL.push(snap(g));if(!A[g]){A[g]=mm.sci;nA++}
-     if(mm.row&&!price(N[g])){N[g]=mm.row[1]+' — '+pdesc(mm.row);I[g]=mm.row[5];nP++}Z.add(g)}}
-   else miss++;
-   done++;$('tmsg').textContent=`بيدوّر في عادل… ${done}/${list.length} · لقى ${found}`;await new Promise(r=>setTimeout(r,250))}};
- await Promise.all([worker(),worker()]);
- if(raw)try{localStorage.setItem('adel-raw',String(raw).slice(0,20000))}catch(e){}
- saveAD();saveAll();idx=D.map(mk);TK=[];IDN=[];adelBusy=false;run();
- if(undoL.length)pushUndo(undoL,`عادل: لقى ${found} من ${list.length} · اتوفّق ${nA} بالمادة و${nP} بالصنف — راجعهم في "للمراجعة"`);
- else toast(found?`عادل لقى ${found} صنف، بس ما قدرتش أطابقهم مع الهيئة لوحدي. اسمهم عند عادل ظاهر جوه كل صنف.`:raw?'الرد من عادل جه بشكل مش متوقع. من الإعدادات انسخ "آخر رد من عادل" وابعتهولي.':'موقع عادل ما ردّش. اتأكد من النت وجرب تاني.',null,null,9000)});
-$('adelCopy').addEventListener('click',async()=>{const r=localStorage.getItem('adel-raw');if(!r){$('adelSt').textContent='لسه مفيش رد محفوظ. شغّل التوفيق من عادل الأول.';return}
- try{await navigator.clipboard.writeText(r);$('adelSt').textContent='اتنسخ ('+r.length+' حرف). ابعتهولي في الشات.'}catch(e){$('adelSt').textContent=r.slice(0,400)}});
 
 /* ---- تحديث الأسعار ---- */
 function matchId(g){if(I[g])return I[g];const n=N[g];if(!n||!S.length)return '';const k=noPrice(n);
@@ -802,7 +746,7 @@ $('dshare').addEventListener('click',async()=>{const W=1080,Hh=1350,c=document.c
  const qc=$('qr').querySelector('canvas');const qs=460,qx=(W-qs)/2,qy=Math.max(y+30,Hh-140-qs-90);
  x.fillStyle='#fff';x.beginPath();x.roundRect(qx-30,qy-30,qs+60,qs+60,40);x.fill();if(qc)x.drawImage(qc,qx,qy,qs,qs);
  x.fillStyle=ink;x.font='500 48px R';x.textAlign='center';x.fillText(cur,W/2,qy+qs+100);
- x.font='400 28px R';x.globalAlpha=.6;x.fillText('دليل الأدوية · GTIN',W/2,Hh-80);x.globalAlpha=1;
+ x.font='400 28px R';x.globalAlpha=.6;x.fillText('GTIN Search',W/2,Hh-80);x.globalAlpha=1;
  const url=c.toDataURL('image/png');
  if(window.Android&&Android.shareImage){Android.shareImage(url.split(',')[1],(curName||cur).replace(/[^\w\- ]+/g,'').trim()||'drug');return}
  try{const blob=await (await fetch(url)).blob();const f=new File([blob],'drug.png',{type:'image/png'});
@@ -859,7 +803,7 @@ window.syncModeBtns=syncModeBtns;
 $('setB').addEventListener('click',()=>{syncModeBtns();notifUI();sdlg.showModal();sdlg.scrollTop=0});
 $('sback').addEventListener('click',()=>sdlg.close());
 document.querySelector('.thm').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setMode(b.dataset.m,true);syncModeBtns()}});
-$('about').textContent='دليل الأدوية · GTIN'+(window.Android&&Android.versionCode?' · build '+Android.versionCode():'');
+$('about').textContent='GTIN Search'+(window.Android&&Android.versionCode?' · build '+Android.versionCode():'');
 
 /* ---- إشعارات الانتهاء ---- */
 const hasN=!!(window.Android&&Android.setExpiry);
