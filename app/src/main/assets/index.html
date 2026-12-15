@@ -357,6 +357,7 @@ dialog.full[open]{animation:slidein .3s cubic-bezier(.2,.9,.3,1)}@keyframes slid
 .dtop{display:flex;align-items:flex-start;gap:10px}.dtop #dn{flex:1}
 #dauto{margin-top:10px;border-radius:16px;padding:8px 12px;background:#ffffff8c;font-size:13px}
 [data-mode=light] #dauto{background:#FFF2DB}
+.coTag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:#0000001a;margin-left:4px}
 .dif{float:right;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;margin-left:6px}
 .dif.up{background:#E0475F22;color:#B3243B}.dif.dn{background:#18A57B22;color:#0E7A59}.dif.eq{background:#0000001a}
 .bset{display:flex;gap:10px;margin-top:10px}.bset button{flex:1;height:46px;border-radius:23px;border:0;cursor:pointer;background:var(--field);color:var(--ink);font-size:14px}
@@ -633,19 +634,43 @@ fetch('links.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;let c=0;
 
 /* ---- توفيق تلقائي ---- */
 const nums=s=>(String(s).match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+/* شركة الصنف من رقم الـ GTIN: بنتعلّمها من الأصناف اللي اتحدد لها صنف الهيئة */
+const coNorm=s=>String(s||'').toLowerCase().replace(/\b(name|country|ltd|limited|llc|co|company|pvt|private|plc|inc|gmbh|s\.?a|ag|unit|plant|factory|m\/s|and|for|the|of|industries|industry|pharmaceuticals?|pharma|laboratories|labs?)\b/g,' ').replace(/[^a-z\s]/g,' ').split(/\s+/).filter(w=>w.length>2).slice(0,2).join(' ');
+function cos(r){const out=new Set();for(const f of [r[15],r[16]])for(const part of String(f||'').split(/Name:/i)){const k=coNorm(part.split('|')[0]);if(k)out.add(k)}return out}
+const pfx=g=>String(g).slice(1,8);
+function learnCo(){const P=new Map();for(const[g,id]of Object.entries(I)){const r=SID.get(id);if(!r)continue;const p=pfx(g);if(!P.has(p))P.set(p,new Map());const m=P.get(p);for(const k of cos(r))m.set(k,(m.get(k)||0)+1)}return P}
+function byCo(c,g,P){const m=P.get(pfx(g));if(!m||!c.length)return c;const f=c.filter(r=>[...cos(r)].some(k=>m.has(k)));return f.length?f:c}
+const FORMS=[[/SUPP/,/suppos/],[/CREAM|CRM/,/cream/],[/OINT/,/ointment/],[/\bGEL\b|EMULGEL/,/gel/],[/SYR/,/syrup/],[/SUSP/,/suspension/],[/DROP/,/drop/],[/INHAL/,/inhal/],[/\bXR\b|\bSR\b|\bER\b|RETARD|PROLONG|MODIFIED|\bLA\b|\bCR\b/,/prolonged|modified|extended|controlled/],[/EFFERV/,/efferv/],[/CHEW/,/chew/],[/SACHET|GRANUL/,/sachet|granul|powder/],[/INJ|VIAL|AMP|\bPEN\b/,/inject|infusion|pen/],[/SPRAY/,/spray/],[/CAP/,/capsule/],[/TAB|CAPLET/,/tablet/],[/SHAMPOO/,/shampoo/],[/LOTION/,/lotion/],[/SOLUTION|\bSOL\b/,/solution/]];
+const STOPW=new Set('MG ML MCG GM TAB TABS TABLET TABLETS CAP CAPS CAPSULE CAPSULES FC FILM COATED SYRUP SUSP SUSPENSION CREAM OINTMENT GEL DROPS DROP EYE EAR NASAL SPRAY INJ INJECTION VIAL AMP'.split(' '));
+const toksU=s=>new Set((String(s).toUpperCase().match(/[A-Z]{2,}/g)||[]).filter(t=>!STOPW.has(t)));
+const rkey=r=>[r[2],r[3],r[7],r[8],r[9]].join('|');
+/* بيضيّق احتمالات الهيئة باستخدام: التركيز، الشكل المكتوب في الاسم، عدد العبوة، وباقي كلمات الاسم */
+function narrow(n,c){const rest=String(n).replace(/^\S+/,''),ns=new Set(nums(rest)),up=String(n).toUpperCase();
+ if(ns.size){const c2=c.filter(r=>{const s=nums(r[2]);return s.length&&s.every(x=>ns.has(x))});if(c2.length)c=c2}
+ for(const[pt,fr]of FORMS)if(pt.test(up)){const c2=c.filter(r=>fr.test((r[3]+' '+r[1]).toLowerCase()));if(c2.length)c=c2;break}
+ if(ns.size){const pk=c.filter(r=>r[8]&&ns.has(Number(r[8])));if(pk.length)c=pk}
+ const T=toksU(rest);if(T.size&&new Set(c.map(rkey)).size>1){const sc=c.map(r=>{const k=toksU(r[1]+' '+r[3]);let s=0;for(const t of T)if(k.has(t))s++;return s});const m=Math.max(...sc);if(m>0)c=c.filter((r,i)=>sc[i]===m)}
+ return c}
+const uniq=c=>c.length&&new Set(c.map(rkey)).size===1?c[0]:null;
 function autoMatch(){if(!S.length){toast('قايمة الهيئة لسه بتتحمّل');return}
  const by=new Map();for(const r of S){const b=brand(r[1]).toUpperCase();if(!by.has(b))by.set(b,[]);by.get(b).push(r)}
- const undoL=[];let nA=0,nN=0;
- for(const[g,n]of D){if(A[g])continue;let c=by.get(brand(n).toUpperCase())||[];if(!c.length)continue;
-  const ns=new Set(nums(String(n).replace(/^\S+/,'')));
-  if(ns.size){const c2=c.filter(r=>{const s=nums(r[2]);return s.length&&s.every(x=>ns.has(x))});if(!c2.length)continue;c=c2}
-  const scis=new Set(c.map(r=>r[0]));if(scis.size!==1)continue;
-  undoL.push(snap(g));A[g]=c[0][0];Z.add(g);nA++;
-  const keys=new Set(c.map(r=>[r[2],r[3],r[7],r[8],r[9]].join('|')));
-  if(c.length===1||keys.size===1){N[g]=c[0][1]+' — '+pdesc(c[0]);I[g]=c[0][5];nN++}}
- if(!nA){toast('مفيش أصناف تانية ينفع تتوفّق تلقائي');return}
+ const P=learnCo(),usedBy=new Map();for(const[g,n]of D){if(I[g]){if(!usedBy.has(n))usedBy.set(n,new Set());usedBy.get(n).add(I[g])}}
+ const undoL=[];let nA=0,nN=0,nC=0;
+ for(const[g,n]of D){const hasA=!!A[g];if(hasA&&price(N[g]))continue;
+  let c=by.get(brand(n).toUpperCase())||[];if(!c.length)continue;
+  if(hasA){c=c.filter(r=>r[0].toUpperCase()===A[g].toUpperCase());if(!c.length)continue}
+  c=narrow(n,c);const b4=c.length;c=byCo(c,g,P);const usedCo=c.length<b4;
+  if(new Set(c.map(r=>r[0])).size!==1)continue;
+  let row=uniq(c);
+  if(!row){const u=usedBy.get(n);if(u){row=uniq(c.filter(r=>!u.has(r[5])))}}
+  if(hasA&&!row)continue;
+  undoL.push(snap(g));
+  if(!hasA){A[g]=c[0][0];nA++}
+  if(row){N[g]=row[1]+' — '+pdesc(row);I[g]=row[5];nN++;if(usedCo)nC++;if(!usedBy.has(n))usedBy.set(n,new Set());usedBy.get(n).add(row[5])}
+  Z.add(g)}
+ if(!undoL.length){toast('مفيش أصناف تانية ينفع تتوفّق تلقائي');return}
  saveAll();idx=D.map(mk);TK=[];IDN=[];fS='rv';shown=40;run();
- pushUndo(undoL,`اتوفّق ${nA} صنف تلقائي (${nN} بالوصف) — راجعهم`)}
+ pushUndo(undoL,`اتوفّق ${undoL.length} صنف: ${nA} بالمادة، ${nN} بالصنف والسعر${nC?` (${nC} بمساعدة شركة الباركود)`:''} — راجعهم`)}
 $('auto').addEventListener('click',e=>{e.stopPropagation();autoMatch()});
 
 /* ---- تحديث الأسعار ---- */
@@ -694,10 +719,10 @@ function alts(){const el=$('alts'),v=da.value.trim().toUpperCase();
  if(!v||!S.length){el.innerHTML='';return}
  const b=brand(curName).toUpperCase(),own=r=>b&&r[1].toUpperCase().startsWith(b);
  const m=S.filter(r=>r[0].toUpperCase()===v);if(!m.length){el.innerHTML='';return}
- const pv=r=>{const v=parseFloat(r[4]);return isNaN(v)?1e9:v};m.sort((x,y)=>(own(y)-own(x))||(pv(x)-pv(y)));AL=m.slice(0,150);
+ const pv=r=>{const v=parseFloat(r[4]);return isNaN(v)?1e9:v};const PM=learnCo().get(pfx(cur));const sc=r=>PM&&[...cos(r)].some(k=>PM.has(k))?1:0;m.sort((x,y)=>(own(y)-own(x))||(sc(y)-sc(x))||(pv(x)-pv(y)));AL=m.slice(0,150);
  const cp=parseFloat(price(dd.value)||((SID.get(I[cur])||[])[4])||'');
  const dif=r=>{const v=parseFloat(r[4]);if(isNaN(v)||isNaN(cp))return '';const d=v-cp;return Math.abs(d)<.005?'<span class="dif eq">نفس السعر</span>':`<span class="dif ${d>0?'up':'dn'}">${d>0?'+':'−'}${Math.abs(d).toFixed(2)}</span>`};
- el.innerHTML=`<h3>نفس الاسم الأول، وبعده البدائل من الأرخص (${m.length})</h3><div class="hint">اضغط على الصنف المطابق عشان يتسجل وصفه</div><ul>`+AL.map((r,i)=>`<li data-i="${i}" class="${own(r)?'me':''}">${dif(r)}${esc(r[1])}<small>${esc(pdesc(r))}</small>${(r[12]||r[13])?`<small>${esc([r[12],r[13]].filter(Boolean).join(' · '))}</small>`:''}</li>`).join('')+'</ul>'}
+ el.innerHTML=`<h3>نفس الاسم الأول، وبعده البدائل من الأرخص (${m.length})</h3><div class="hint">اضغط على الصنف المطابق عشان يتسجل وصفه</div><ul>`+AL.map((r,i)=>`<li data-i="${i}" class="${own(r)?'me':''}">${dif(r)}${esc(r[1])}${sc(r)&&!own(r)?' <span class="coTag">نفس الشركة</span>':''}<small>${esc(pdesc(r))}</small>${(r[12]||r[13])?`<small>${esc([r[12],r[13]].filter(Boolean).join(' · '))}</small>`:''}</li>`).join('')+'</ul>'}
 $('sug').addEventListener('click',e=>{const c=e.target.closest('button');if(!c)return;da.value=c.dataset.s;links();sug()});
 $('alts').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li)return;const r=AL[+li.dataset.i];
  da.value=r[0];dd.value=r[1]+' — '+pdesc(r);I[cur]=r[5];saveI();showPrice(dd.value);links();sug();const n=$('alts').querySelector(`li[data-i="${li.dataset.i}"]`);if(n)n.classList.add('pick')});
