@@ -141,7 +141,7 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface
         fun fetchText(reqId: Int, url: String) {
             val host = Uri.parse(url).host
-            if (!url.startsWith("https://") || host !in setOf("api.github.com", "www.sfda.gov.sa")) return
+            if (!url.startsWith("https://") || host !in setOf("api.github.com", "www.sfda.gov.sa", "adel-online.com", "www.adel-online.com")) return
             pool.execute {
                 val out = try {
                     val c = (URL(url).openConnection() as HttpURLConnection).apply {
