@@ -586,6 +586,7 @@ function links(){const a=da.value.trim(),t=a||brand(curName),e=encodeURIComponen
  const L=[['الاسم العلمي والعبوة على موقع الهيئة','https://www.sfda.gov.sa/ar/drugs-list?TradeName='+e(brand(curName)),1],
  ['التداخلات الدوائية','https://www.drugs.com/search.php?searchterm='+e(t),1],
  ['الجرعات (DailyMed)','https://dailymed.nlm.nih.gov/dailymed/search.cfm?query='+e(t),1],
+ ['الباركود في جوجل','https://www.google.com/search?q='+e('"'+cur.replace(/^0(?=\d{13}$)/,'')+'" OR "'+cur+'"'),!!cur],
  ['ابحث في النهدي','https://www.nahdionline.com/ar-sa/search?query='+e(brand(curName)||t),!!(curName||t)]];
  $('lk').innerHTML=L.map(([x,u,on])=>`<a href="${esc(u)}" target="_blank" rel="noopener"${on?'':' class="off"'}>${x}</a>`).join('')}
 da.addEventListener('input',()=>{links();sug()});
