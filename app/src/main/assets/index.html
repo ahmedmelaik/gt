@@ -280,6 +280,10 @@ dialog::backdrop{background:#000a}
 #alts li small{display:block;font-weight:400;opacity:.7;font-size:12.5px}
 #alts li.me{background:#ffffff8c}
 #alts li.pick{box-shadow:inset 0 0 0 2px #111;border-radius:14px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.fgrid .fl input{height:48px}
+#fPr{font-weight:700;font-size:18px}
+.fchips{flex-wrap:wrap;overflow:visible}.fchips button{direction:rtl}
 .lk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 .lk a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:4px 10px;border-radius:24px;background:#0000001f;color:#111;text-decoration:none;font-size:13.5px;font-weight:500;line-height:1.3}
 .lk a.off{opacity:.35;pointer-events:none}
@@ -319,7 +323,15 @@ dialog::backdrop{background:#000a}
  <label class="fl">المادة الفعالة<input id="da" placeholder="اكتب أو اختار من الاقتراحات" dir="ltr" autocomplete="off"></label>
  <div id="sugh" class="hint"></div><div id="sug" class="chips"></div>
  <div id="alts"></div>
- <label class="fl">الوصف (العبوة، عدد الحبات…)<input id="dd" placeholder="مثال: 30 قرص، شريط"></label>
+ <input id="dd" type="hidden">
+ <div class="fgrid">
+  <label class="fl">السعر (ر.س)<input id="fPr" inputmode="decimal" placeholder="مثال: 45.50" dir="ltr"></label>
+  <label class="fl">التركيز<input id="fSt" placeholder="مثال: 500 mg" dir="ltr"></label>
+  <label class="fl">عدد الحبات / العبوة<input id="fPk" placeholder="مثال: Blister 30" dir="ltr"></label>
+  <label class="fl">الحجم (للشراب والكريم)<input id="fSz" placeholder="مثال: 100 ml" dir="ltr"></label>
+ </div>
+ <label class="fl">الشكل<input id="fFm" placeholder="اختار من تحت أو اكتب" dir="ltr" list="fmList"></label>
+ <div class="chips fchips" id="fChips"></div>
  <div class="lk" id="lk"></div>
  <div class="btns"><button id="dshare">مشاركة</button><button id="dcopy">نسخ الرقم</button></div>
  <div class="btns" style="margin-top:10px"><button id="dclose">تم</button><button id="dnext" class="pri">التالي ←</button></div>
@@ -596,10 +608,29 @@ function openQR(g,scan,col){cur=g;curCol=col||'var(--cor)';const r=D.find(x=>x[0
  dlg.style.setProperty('--sheet',col||'var(--cor)');
  $('si').hidden=!scan;if(scan)$('si').innerHTML=scanInfo(scan);
  $('newl').hidden=!!r;$('dnew').value='';
- $('dn').textContent=r?r[1]:'صنف جديد';showPrice(N[g]);$('dg').textContent=g;dd.value=N[g]||'';curName=r?r[1]:'';da.value=A[g]||'';
+ $('dn').textContent=r?r[1]:'صنف جديد';showPrice(N[g]);$('dg').textContent=g;dd.value=N[g]||'';curName=r?r[1]:'';fillFields(dd.value);curName=r?r[1]:'';da.value=A[g]||'';
  const box=$('qr');box.textContent='';
  try{new QRCode(box,{text:g,width:440,height:440,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){box.textContent='تعذر إنشاء QR'}
  links();sug();if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+/* ---- خانات منفصلة: السعر والتركيز والعبوة والحجم والشكل (بتتجمع في الوصف) ---- */
+const FORMS_AR=[['أقراص','Tablet'],['أقراص مغلفة','Film-coated tablet'],['كبسول','Capsule'],['شراب','Syrup'],['معلّق','Suspension'],['نقط','Drops'],['قطرة عين','Eye drops'],['كريم','Cream'],['مرهم','Ointment'],['جل','Gel'],['حقن','Solution for injection'],['بخاخ','Spray'],['أكياس','Sachet'],['لبوس','Suppository'],['فوار','Effervescent tablet'],['بودرة','Powder']];
+const FF={pr:$('fPr'),st:$('fSt'),pk:$('fPk'),sz:$('fSz'),fm:$('fFm')};
+$('fChips').innerHTML=FORMS_AR.map(([a,e])=>`<button type="button" data-f="${e}">${a}</button>`).join('');
+function splitNote(n){const o={tr:'',st:'',fm:'',pk:'',sz:'',pr:price(n)||''};if(!n)return o;let s=noPrice(n);
+ const i=s.indexOf(' — ');if(i>=0){o.tr=s.slice(0,i);s=s.slice(i+3)}
+ const seg=s.split(' · ').map(x=>x.trim()).filter(Boolean);
+ if(seg.length&&/^[\d.]/.test(seg[0]))o.st=seg.shift();
+ for(const x of seg){if(x.startsWith('عبوة:'))o.pk=x.replace(/^عبوة:\s*/,'');else if(!o.fm&&!/^[\d.]/.test(x))o.fm=x;else if(!o.sz)o.sz=x;else o.fm=(o.fm?o.fm+' · ':'')+x}
+ if(i<0&&!o.st&&!o.pk&&!o.sz&&seg.length&&!o.fm)o.fm=seg.join(' · ');
+ return o}
+let curTr='';
+function fillFields(n){const o=splitNote(n);curTr=o.tr;FF.pr.value=o.pr?fmtP(o.pr):'';FF.st.value=o.st;FF.pk.value=o.pk;FF.sz.value=o.sz;FF.fm.value=o.fm;markForm()}
+function composeNote(){const pr=FF.pr.value.trim().replace(',','.'),st=FF.st.value.trim(),fm=FF.fm.value.trim(),pk=FF.pk.value.trim(),sz=FF.sz.value.trim();
+ const body=[st,fm,pk&&('عبوة: '+pk),sz,pr&&!isNaN(parseFloat(pr))?fmtP(pr)+' ر.س':''].filter(Boolean).join(' · ');
+ dd.value=body?((curTr||curName||$('dnew').value.trim()||cur)+' — '+body):'';showPrice(dd.value)}
+function markForm(){for(const b of $('fChips').querySelectorAll('button'))b.classList.toggle('on',b.dataset.f.toLowerCase()===FF.fm.value.trim().toLowerCase())}
+for(const k in FF)FF[k].addEventListener('input',()=>{composeNote();if(k==='fm')markForm();if(k==='pr')alts()});
+$('fChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;FF.fm.value=b.dataset.f;markForm();composeNote()});
 function showPrice(n){const p=price(n),el=$('dpr');el.hidden=!p;if(p)el.innerHTML=`<b>${esc(fmtP(p))}</b><i>ر.س</i>`}
 dd.addEventListener('input',()=>showPrice(dd.value));
 function saveNote(){const nn=$('dnew').value.trim();const pre=before;
@@ -726,7 +757,7 @@ function alts(){const el=$('alts'),v=da.value.trim().toUpperCase();
  el.innerHTML=`<h3>نفس الاسم الأول، وبعده البدائل من الأرخص (${m.length})</h3><div class="hint">اضغط على الصنف المطابق عشان يتسجل وصفه</div><ul>`+AL.map((r,i)=>`<li data-i="${i}" class="${own(r)?'me':''}">${dif(r)}${esc(r[1])}${sc(r)&&!own(r)?' <span class="coTag">نفس الشركة</span>':''}<small>${esc(pdesc(r))}</small>${(r[12]||r[13])?`<small>${esc([r[12],r[13]].filter(Boolean).join(' · '))}</small>`:''}</li>`).join('')+'</ul>'}
 $('sug').addEventListener('click',e=>{const c=e.target.closest('button');if(!c)return;da.value=c.dataset.s;links();sug()});
 $('alts').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li)return;const r=AL[+li.dataset.i];
- da.value=r[0];dd.value=r[1]+' — '+pdesc(r);I[cur]=r[5];saveI();showPrice(dd.value);links();sug();const n=$('alts').querySelector(`li[data-i="${li.dataset.i}"]`);if(n)n.classList.add('pick')});
+ da.value=r[0];dd.value=r[1]+' — '+pdesc(r);I[cur]=r[5];saveI();fillFields(dd.value);showPrice(dd.value);links();sug();const n=$('alts').querySelector(`li[data-i="${li.dataset.i}"]`);if(n)n.classList.add('pick')});
 
 /* ---- scan ---- */
 function fmtExp(e){if(!/^\d{6}$/.test(e))return {t:e,bad:false};let y=2000+ +e.slice(0,2),m=+e.slice(2,4),d=+e.slice(4,6);
