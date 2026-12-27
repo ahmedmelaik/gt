@@ -1,0 +1,2 @@
+# local-only operational state (machine-specific, not shared)
+local/
