@@ -157,7 +157,8 @@ main{padding-bottom:120px}
 .flt{display:flex;gap:8px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}.flt::-webkit-scrollbar{display:none}
 .flt i{font-style:normal;opacity:.8}
 .c .bt .mono{flex:none}.c .bt .tag{min-width:0;flex:0 1 auto}
-#hdlg .btns button{background:var(--field);color:var(--ink)}#hdlg .btns button.pri{background:var(--acc);color:var(--accInk)}
+#hdlg .btns button,#idlg .btns button{background:var(--field);color:var(--ink)}#hdlg .btns button.pri{background:var(--acc);color:var(--accInk)}
+[data-mode=teal] #idlg .btns button{background:#ffffff1f}
 .mst{margin:0 0 12px}.mst h4{margin:0 0 6px;font-size:14px;color:var(--mute);font-weight:500}
 .mst div{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;direction:ltr}
 .mst button{flex:none;height:40px;border-radius:20px;border:0;padding:0 14px;background:var(--field);cursor:pointer;font-size:13px;font-weight:500;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -236,6 +237,11 @@ label.up input{display:none}
 .bkb button{background:var(--acc);color:var(--accInk)}
 .bkl,.bkb button.alt{background:var(--field);color:var(--ink)}.bkl input{display:none}
 #bst{font-size:13px;margin-top:10px;color:var(--ink)}
+#invB{position:fixed;inset-inline-start:20px;bottom:30px;height:52px;border-radius:26px;border:0;padding:0 18px 0 14px;display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;z-index:5;box-shadow:0 8px 24px #0005}
+#invB svg{width:22px;height:22px}
+#invB i{font-style:normal;background:#E0475F;color:#fff;border-radius:11px;min-width:22px;height:22px;line-height:22px;font-size:12px;text-align:center;padding:0 6px}
+[data-mode=light] #invB{background:#fff;box-shadow:0 8px 24px #7c5cfc33}
+[data-mode=teal] #invB{background:var(--lime);color:#1E2B28;box-shadow:0 8px 0 #0000002e}
 #fab{position:fixed;inset-inline-end:20px;bottom:22px;width:64px;height:64px;border-radius:50%;border:0;background:var(--acc);color:var(--accInk);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 28px #0006;z-index:5}
 [data-mode=light] #fab{box-shadow:0 10px 28px #7c5cfc66}
 #fab svg{width:28px;height:28px}
@@ -247,6 +253,7 @@ label.up input{display:none}
  <div class="az" id="az"></div>
  <div id="list"></div>
 </main>
+<button id="invB" aria-label="الجرد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="M9 12l2 2 4-4M9 17h6"/></svg>الجرد<i id="invN" hidden></i></button>
 <button id="fab" hidden aria-label="مسح الباركود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9v6M11 9v6M14 9v6M17 9v6" stroke-width="1.8"/></svg></button>
 
 <!-- ===== Sheet ===== -->
@@ -372,6 +379,28 @@ dialog.full[open]{animation:slidein .3s cubic-bezier(.2,.9,.3,1)}@keyframes slid
 .coTag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:#0000001a;margin-left:4px}
 .dif{float:right;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;margin-left:6px}
 .dif.up{background:#E0475F22;color:#B3243B}.dif.dn{background:#18A57B22;color:#0E7A59}.dif.eq{background:#0000001a}
+#idlg{background:var(--bg2);color:var(--ink)}[data-mode=teal] #idlg{background:var(--bg)}
+#idlg .sh-in{max-width:720px;margin:auto;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:40px}
+.ist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.ist div{border-radius:22px;padding:12px;background:var(--field);text-align:center}
+[data-mode=light] .ist div{background:#fff;box-shadow:0 6px 18px #7c5cfc12}[data-mode=teal] .ist div{background:#ffffff1a}
+.ist b{display:block;font-size:28px;line-height:1.1}.ist span{font-size:12.5px;color:var(--mute)}
+.ist .red{background:#E0475F!important;color:#fff}.ist .red span{color:#ffffffd9}
+.iscan{margin-top:14px;width:100%;height:60px;border-radius:30px;border:0;background:var(--acc);color:var(--accInk);font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.iscan svg{width:26px;height:26px}.iscan:disabled{opacity:.5}
+#iFlt{margin-top:14px}
+.il{list-style:none;margin:6px 0 0;padding:0}
+.il li{display:flex;align-items:center;gap:10px;padding:12px;border-radius:20px;background:var(--field);margin-bottom:8px}
+[data-mode=light] .il li{background:#fff;box-shadow:0 4px 14px #7c5cfc10}[data-mode=teal] .il li{background:#ffffff1a}
+.il li.soon{background:#FDE3E7!important;color:#7A1527;box-shadow:inset 0 0 0 2px #E0475F}
+.il li.bad{background:#C62839!important;color:#fff}
+.il .nm{flex:1;direction:ltr;text-align:left;font-weight:500;cursor:pointer;min-width:0}
+.il .nm small{display:block;font-weight:400;font-size:12px;opacity:.8}
+.il .ex{font-size:12px;font-weight:700;padding:3px 9px;border-radius:10px;background:#0000001a;white-space:nowrap}
+.il li.bad .ex{background:#ffffff33}
+.qty{display:flex;align-items:center;gap:6px;flex:none}
+.qty button{width:34px;height:34px;border-radius:50%;border:0;background:#0000001a;color:inherit;font-size:18px;font-weight:700;cursor:pointer;line-height:1}
+.qty b{min-width:26px;text-align:center;font-size:17px}
 .bset{display:flex;gap:10px;margin-top:10px}.bset button{flex:1;height:46px;border-radius:23px;border:0;cursor:pointer;background:var(--field);color:var(--ink);font-size:14px}
 </style>
 <style>
@@ -426,6 +455,19 @@ dialog.full[open]{animation:slidein .3s cubic-bezier(.2,.9,.3,1)}@keyframes slid
   <div id="st" class="hint"></div></div>
 
  <div class="bk"><h3>عن التطبيق</h3><p id="about">GTIN Search</p></div>
+</div></dialog>
+<dialog id="idlg" class="full"><div class="sh-in">
+ <div class="shd"><button class="ib" id="iback" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><h2>الجرد</h2></div>
+ <div class="ist">
+  <div><b id="iBox">0</b><span>علبة</span></div>
+  <div><b id="iItems">0</b><span>صنف</span></div>
+  <div class="red"><b id="iRed">0</b><span>منتهي أو قرّب</span></div>
+ </div>
+ <button id="iScan" class="iscan" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9v6M11 9v6M14 9v6M17 9v6" stroke-width="1.8"/></svg>ابدأ المسح المتتالي</button>
+ <div class="hint" id="iHint">الكاميرا بتفتح تاني لوحدها بعد كل علبة. دوس رجوع لما تخلص.</div>
+ <div class="flt" id="iFlt"><button data-f="all" class="on">الكل</button><button data-f="red">المنتهي والقريب</button></div>
+ <ul class="il" id="iList"></ul>
+ <div class="btns"><button id="iXls">تصدير Excel</button><button id="iNew">جرد جديد</button></div>
 </div></dialog>
 <dialog id="hdlg"><div class="sh-in"><div class="grab"></div>
  <h2>سجل المسح</h2><div class="hint">الأصناف اللي مسحتها بالكاميرا وتواريخ انتهائها</div>
@@ -784,6 +826,56 @@ window.onScan=function(s){if(!s||!s.gtin){q.value=(s&&s.raw)||'';shown=40;run();
  const g=String(s.gtin).padStart(14,'0');
  H=H.filter(x=>!(x.g===g&&(x.bn||'')===(s.bn||'')));H.unshift({g,exp:s.exp||'',bn:s.bn||'',t:Date.now()});H=H.slice(0,300);SV('gtin-scans',H);histBadge();pushExpiry();q.value=g;shown=40;run();openQR(g,s,COLS[0])};
 const fab=$('fab');if(window.Android&&Android.scan){fab.hidden=false;fab.addEventListener('click',()=>Android.scan())}
+
+/* ---- الجرد ---- */
+let INV=LS('gtin-inv',[]),iF='all';const saveInv=()=>SV('gtin-inv',INV);const idlg=$('idlg');swipe(idlg);
+const nmOf=g=>(D.find(r=>r[0]===g)||[,''])[1];
+function invBadge(){const n=INV.filter(x=>['bad','soon'].includes(expCls(x.exp))).length;const b=$('invN');b.hidden=!n;b.textContent=n}
+function renderInv(){const red=INV.filter(x=>['bad','soon'].includes(expCls(x.exp)));
+ $('iBox').textContent=INV.reduce((a,x)=>a+x.qty,0);$('iItems').textContent=new Set(INV.map(x=>x.g)).size;$('iRed').textContent=red.length;
+ for(const b of $('iFlt').querySelectorAll('button'))b.classList.toggle('on',b.dataset.f===iF);
+ const rank=x=>{const c=expCls(x.exp);return c==='bad'?0:c==='soon'?1:2};
+ const L=(iF==='red'?red:INV).slice().sort((a,b)=>(rank(a)-rank(b))||((expDate(a.exp)||8e15)-(expDate(b.exp)||8e15))||(nmOf(a.g)||a.g).localeCompare(nmOf(b.g)||b.g));
+ $('iList').innerHTML=L.length?L.map(x=>{const c=expCls(x.exp),i=INV.indexOf(x);const f=x.exp?fmtExp(x.exp):null;
+  return `<li class="${c==='bad'||c==='soon'?c:''}" data-i="${i}"><div class="nm" data-g="${esc(x.g)}">${esc(nmOf(x.g)||'صنف مش في القايمة')}<small>${esc(x.g)}${x.bn?' · Batch '+esc(x.bn):''}</small></div>
+  ${f?`<span class="ex">${c==='bad'?'منتهي ':''}${esc(f.t.replace(' (منتهي)',''))}</span>`:''}<div class="qty"><button data-q="-1">−</button><b>${x.qty}</b><button data-q="1">+</button></div></li>`}).join('')
+  :'<li style="justify-content:center;color:var(--mute)">'+(iF==='red'?'مفيش أصناف منتهية أو قربت تنتهي.':'لسه ما مسحتش أي علبة.')+'</li>';
+ invBadge()}
+const canInv=!!(window.Android&&Android.scanInv);
+$('iScan').disabled=!canInv;if(!canInv)$('iHint').textContent='المسح المتتالي بيشتغل جوه التطبيق على الموبايل بس.';
+$('invB').addEventListener('click',()=>{renderInv();idlg.showModal();idlg.scrollTop=0});
+$('iback').addEventListener('click',()=>idlg.close());
+$('iScan').addEventListener('click',()=>{if(canInv)Android.scanInv()});
+$('iFlt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){iF=b.dataset.f;renderInv()}});
+$('iList').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li)return;const x=INV[+li.dataset.i];
+ const q=e.target.closest('button[data-q]');if(q){x.qty+=+q.dataset.q;if(x.qty<=0){const old=INV.slice();INV.splice(INV.indexOf(x),1);toast('اتشال من الجرد','تراجع',()=>{INV=old;saveInv();renderInv()})}saveInv();renderInv();return}
+ if(e.target.closest('.nm'))openQR(x.g,{exp:x.exp,bn:x.bn},COLS[2])});
+$('iNew').addEventListener('click',()=>{if(!INV.length)return;const old=INV;INV=[];saveInv();renderInv();toast('بدأت جرد جديد','تراجع',()=>{INV=old;saveInv();renderInv()})});
+$('iXls').addEventListener('click',()=>{if(!INV.length){toast('الجرد فاضي');return}if(!window.XLSX){toast('مكتبة Excel ما اتحمّلتش');return}
+ const st=x=>{const c=expCls(x.exp);return c==='bad'?'منتهي':c==='soon'?'بينتهي خلال 3 شهور':x.exp?'سليم':''};
+ const rows=INV.slice().sort((a,b)=>(expDate(a.exp)||8e15)-(expDate(b.exp)||8e15)).map(x=>{const p=parseFloat(price(N[x.g]));const f=x.exp?fmtExp(x.exp).t.replace(' (منتهي)',''):'';
+  return [x.g,nmOf(x.g),A[x.g]||'',x.bn||'',f,x.qty,st(x),isNaN(p)?'':p,isNaN(p)?'':+(p*x.qty).toFixed(2)]});
+ const ws=XLSX.utils.aoa_to_sheet([['GTIN','الاسم','المادة الفعالة','التشغيلة','الانتهاء','الكمية','الحالة','السعر','القيمة'],...rows]);
+ ws['!cols']=[16,34,26,14,12,8,18,10,10].map(w=>({wch:w}));ws['!autofilter']={ref:'A1:I'+(rows.length+1)};
+ for(let i=2;i<=rows.length+1;i++){const c=ws['A'+i];if(c){c.t='s';c.z='@'}}
+ const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'الجرد');
+ const d=new Date(),p2=n=>String(n).padStart(2,'0');const name=`gtin-inventory-${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}.xlsx`;
+ if(window.Android&&Android.saveBinary){Android.saveBinary(name,XLSX.write(wb,{type:'base64',bookType:'xlsx'}));return}
+ XLSX.writeFile(wb,name)});
+window.onInvScan=function(s){const say=(m,k)=>{try{Android.say(m,k)}catch(e){}};
+ if(!s||!s.gtin){say('الكود ده مش باركود دوا','dup');return}
+ const g=String(s.gtin).padStart(14,'0'),bn=s.bn||'',exp=s.exp||'';
+ let x=INV.find(y=>y.g===g&&y.bn===bn&&y.exp===exp);
+ if(x&&s.sn&&x.sns&&x.sns.includes(s.sn)){say('العلبة دي اتمسحت قبل كده','dup');return}
+ if(!x){x={g,bn,exp,qty:0,sns:[],t:Date.now()};INV.push(x)}
+ x.qty++;if(s.sn)x.sns.push(s.sn);saveInv();
+ H=H.filter(y=>!(y.g===g&&(y.bn||'')===bn));H.unshift({g,exp,bn,t:Date.now()});H=H.slice(0,300);SV('gtin-scans',H);histBadge();
+ const c=expCls(exp),nm=nmOf(g)||g;
+ say(`${nm} · ${x.qty}`+(c==='bad'?' · منتهي!':c==='soon'?' · بينتهي خلال 3 شهور':''),c==='bad'||c==='soon'?'warn':'ok');
+ if(idlg.open)renderInv();invBadge()};
+window.onInvDone=function(){pushExpiry();renderInv();if(!idlg.open)idlg.showModal();
+ const red=INV.filter(x=>['bad','soon'].includes(expCls(x.exp))).length;toast(`الجرد: ${INV.reduce((a,x)=>a+x.qty,0)} علبة`+(red?` · ${red} منتهي أو قرّب`:''))};
+invBadge();
 
 /* ---- مشاركة كارت الدوا ---- */
 function wrapText(ctx,t,x,y,maxW,lh,maxL){const w=String(t).split(' ');let line='',n=0;

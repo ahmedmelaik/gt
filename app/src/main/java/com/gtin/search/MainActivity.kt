@@ -21,6 +21,11 @@ import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import android.widget.FrameLayout
+import android.media.AudioManager
+import android.media.ToneGenerator
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
@@ -247,7 +252,32 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun scan() {
-            runOnUiThread { startScan() }
+            runOnUiThread { invLoop = false; startScan() }
+        }
+
+        // ---- الجرد: مسح متتالي، الكاميرا بتفتح تاني لوحدها بعد كل علبة لحد ما تدوس رجوع ----
+        @JavascriptInterface
+        fun scanInv() {
+            runOnUiThread { invLoop = true; startScan() }
+        }
+
+        @JavascriptInterface
+        fun stopInv() { invLoop = false }
+
+        // رسالة وصوت فوق شاشة الكاميرا: ok = صوت عادي، warn = صنف منتهي أو قرّب، dup = علبة اتمسحت قبل كده
+        @JavascriptInterface
+        fun say(msg: String, kind: String) {
+            runOnUiThread {
+                Toast.makeText(this@MainActivity, msg, if (kind == "ok") Toast.LENGTH_SHORT else Toast.LENGTH_LONG).show()
+                try {
+                    when (kind) {
+                        "warn" -> tone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 450)
+                        "dup" -> tone.startTone(ToneGenerator.TONE_PROP_NACK, 250)
+                        else -> tone.startTone(ToneGenerator.TONE_PROP_BEEP, 120)
+                    }
+                    if (kind == "warn") vibrate(400)
+                } catch (_: Exception) {}
+            }
         }
     }
 
@@ -310,6 +340,16 @@ class MainActivity : ComponentActivity() {
         return out
     }
 
+    private var invLoop = false
+    private val tone by lazy { ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90) }
+    private fun vibrate(ms: Long) {
+        try {
+            val v = if (Build.VERSION.SDK_INT >= 31) (getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+            else @Suppress("DEPRECATION") (getSystemService(VIBRATOR_SERVICE) as Vibrator)
+            v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
+        } catch (_: Exception) {}
+    }
+
     private fun startScan() {
         val options = GmsBarcodeScannerOptions.Builder()
             .setBarcodeFormats(Barcode.FORMAT_DATA_MATRIX, Barcode.FORMAT_EAN_13, Barcode.FORMAT_QR_CODE)
@@ -325,9 +365,18 @@ class MainActivity : ComponentActivity() {
                     .put("exp", r["17"] ?: "")
                     .put("bn", r["10"] ?: "")
                     .put("sn", r["21"] ?: "")
-                web.evaluateJavascript("window.onScan && window.onScan($json)", null)
+                if (invLoop) {
+                    web.evaluateJavascript("window.onInvScan && window.onInvScan($json)", null)
+                    web.postDelayed({ if (invLoop) startScan() }, 900)
+                } else {
+                    web.evaluateJavascript("window.onScan && window.onScan($json)", null)
+                }
+            }
+            .addOnCanceledListener {
+                if (invLoop) { invLoop = false; web.evaluateJavascript("window.onInvDone && window.onInvDone()", null) }
             }
             .addOnFailureListener { e ->
+                if (invLoop) { invLoop = false; web.evaluateJavascript("window.onInvDone && window.onInvDone()", null) }
                 Toast.makeText(this, "المسح ما اشتغلش: ${e.message}", Toast.LENGTH_LONG).show()
             }
     }
