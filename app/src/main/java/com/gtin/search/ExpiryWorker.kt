@@ -103,6 +103,41 @@ class ExpiryWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params)
             notify(ctx, lines, expired)
         }
 
+        /** إشعار فوري (للجرد): أول ما تمسح علبة Expire */
+        fun notifyNow(ctx: Context, title: String, text: String) {
+            if (Build.VERSION.SDK_INT >= 33 &&
+                ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) return
+            ensureChannel(ctx)
+            val open = Intent(ctx, MainActivity::class.java).apply {
+                putExtra("open", "hist")
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+            val pi = PendingIntent.getActivity(ctx, 8, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            val n = NotificationCompat.Builder(ctx, CHANNEL)
+                .setSmallIcon(R.drawable.ic_notif)
+                .setColor(0xFFE0475F.toInt())
+                .setContentTitle(title)
+                .setContentText(text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setContentIntent(pi)
+                .setAutoCancel(true)
+                .build()
+            try { NotificationManagerCompat.from(ctx).notify((System.currentTimeMillis() % 100000).toInt() + 2000, n) } catch (_: SecurityException) {}
+        }
+
+        private fun ensureChannel(ctx: Context) {
+            val nm = ctx.getSystemService(NotificationManager::class.java)
+            if (nm.getNotificationChannel(CHANNEL) == null) {
+                nm.createNotificationChannel(
+                    NotificationChannel(CHANNEL, "انتهاء الأصناف", NotificationManager.IMPORTANCE_HIGH).apply {
+                        description = "تنبيه قبل انتهاء الأصناف اللي اتمسحت"
+                    }
+                )
+            }
+        }
+
         private fun notify(ctx: Context, lines: List<String>, expired: Int) {
             if (Build.VERSION.SDK_INT >= 33 &&
                 ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED

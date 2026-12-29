@@ -877,6 +877,7 @@ window.onInvScan=function(s){const say=(m,k)=>{try{Android.say(m,k)}catch(e){}};
  H=H.filter(y=>!(y.g===g&&(y.bn||'')===bn));H.unshift({g,exp,bn,t:Date.now()});H=H.slice(0,300);SV('gtin-scans',H);histBadge();
  const c=expCls(exp),nm=nmOf(g)||g;
  say(`${nm} · ${x.qty}`+(c==='bad'?' · Expired!':c==='soon'?' · Expire (خلال 3 شهور)':c==='near'?' · Near expire':''),c==='bad'||c==='soon'?'warn':c==='near'?'near':'ok');
+ if((c==='bad'||c==='soon')&&x.qty===1){try{Android.notifyExpire(c==='bad'?'Expired · صنف منتهي':'Expire · بينتهي خلال 3 شهور',`${nm} — ${fmtExp(exp).t.replace(' (منتهي)','')}${bn?' · Batch '+bn:''}`)}catch(e){}}
  if(idlg.open)renderInv();invBadge()};
 window.onInvDone=function(){pushExpiry();renderInv();if(!idlg.open)idlg.showModal();
  const red=INV.filter(x=>['bad','soon'].includes(expCls(x.exp))).length;toast(`الجرد: ${INV.reduce((a,x)=>a+x.qty,0)} علبة`+(red?` · ${red} منتهي أو قرّب`:''))};

@@ -258,7 +258,21 @@ class MainActivity : ComponentActivity() {
         // ---- الجرد: مسح متتالي، الكاميرا بتفتح تاني لوحدها بعد كل علبة لحد ما تدوس رجوع ----
         @JavascriptInterface
         fun scanInv() {
-            runOnUiThread { invLoop = true; startScan() }
+            runOnUiThread {
+                // نطلب إذن الإشعارات مرة قبل الجرد عشان إشعار الـ Expire يوصل
+                if (Build.VERSION.SDK_INT >= 33 && !prefs.getBoolean("askedNotifInv", false) &&
+                    ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    prefs.edit().putBoolean("askedNotifInv", true).apply()
+                    askNotifInv.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else { invLoop = true; startScan() }
+            }
+        }
+
+        // إشعار فوري أول ما تجرد علبة Expire
+        @JavascriptInterface
+        fun notifyExpire(title: String, text: String) {
+            ExpiryWorker.notifyNow(this@MainActivity, title, text)
         }
 
         @JavascriptInterface
@@ -342,6 +356,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private var invLoop = false
+    private val askNotifInv = registerForActivityResult(ActivityResultContracts.RequestPermission()) { invLoop = true; startScan() }
     private val tone by lazy { ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90) }
     private fun vibrate(ms: Long) {
         try {
