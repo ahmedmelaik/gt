@@ -273,6 +273,7 @@ class MainActivity : ComponentActivity() {
                     when (kind) {
                         "warn" -> tone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 450)
                         "dup" -> tone.startTone(ToneGenerator.TONE_PROP_NACK, 250)
+                        "near" -> tone.startTone(ToneGenerator.TONE_PROP_ACK, 220)
                         else -> tone.startTone(ToneGenerator.TONE_PROP_BEEP, 120)
                     }
                     if (kind == "warn") vibrate(400)

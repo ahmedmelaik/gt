@@ -372,7 +372,7 @@ dialog.full[open]{animation:slidein .3s cubic-bezier(.2,.9,.3,1)}@keyframes slid
 .hl li .nm{flex:1;direction:ltr;text-align:left;font-weight:500}
 .hl li small{display:block;color:var(--mute);font-weight:400;font-size:12px}
 .ex{font-size:13px;font-weight:700;padding:4px 10px;border-radius:12px;white-space:nowrap;direction:ltr}
-.ex.bad{background:#E0475F;color:#fff}.ex.soon{background:var(--yel);color:#111}.ex.ok{background:var(--line);color:var(--ink)}
+.ex.bad{background:#C62839;color:#fff}.ex.soon{background:#E0475F;color:#fff}.ex.near{background:#F6C94C;color:#111}.ex.ok{background:var(--line);color:var(--ink)}
 .dtop{display:flex;align-items:flex-start;gap:10px}.dtop #dn{flex:1}
 #dauto{margin-top:10px;border-radius:16px;padding:8px 12px;background:#ffffff8c;font-size:13px}
 [data-mode=light] #dauto{background:#FFF2DB}
@@ -381,23 +381,26 @@ dialog.full[open]{animation:slidein .3s cubic-bezier(.2,.9,.3,1)}@keyframes slid
 .dif.up{background:#E0475F22;color:#B3243B}.dif.dn{background:#18A57B22;color:#0E7A59}.dif.eq{background:#0000001a}
 #idlg{background:var(--bg2);color:var(--ink)}[data-mode=teal] #idlg{background:var(--bg)}
 #idlg .sh-in{max-width:720px;margin:auto;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:40px}
-.ist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.ist{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
 .ist div{border-radius:22px;padding:12px;background:var(--field);text-align:center}
 [data-mode=light] .ist div{background:#fff;box-shadow:0 6px 18px #7c5cfc12}[data-mode=teal] .ist div{background:#ffffff1a}
 .ist b{display:block;font-size:28px;line-height:1.1}.ist span{font-size:12.5px;color:var(--mute)}
-.ist .red{background:#E0475F!important;color:#fff}.ist .red span{color:#ffffffd9}
+.ist .red{background:#E0475F!important;color:#fff}.ist .yel{background:#F6C94C!important;color:#111}.ist .yel span{color:#111b}.ist .red span{color:#ffffffd9}
 .iscan{margin-top:14px;width:100%;height:60px;border-radius:30px;border:0;background:var(--acc);color:var(--accInk);font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
 .iscan svg{width:26px;height:26px}.iscan:disabled{opacity:.5}
 #iFlt{margin-top:14px}
 .il{list-style:none;margin:6px 0 0;padding:0}
 .il li{display:flex;align-items:center;gap:10px;padding:12px;border-radius:20px;background:var(--field);margin-bottom:8px}
 [data-mode=light] .il li{background:#fff;box-shadow:0 4px 14px #7c5cfc10}[data-mode=teal] .il li{background:#ffffff1a}
-.il li.soon{background:#FDE3E7!important;color:#7A1527;box-shadow:inset 0 0 0 2px #E0475F}
+.il li.soon{background:#E0475F!important;color:#fff}
+.il li.near{background:#FFF1C7!important;color:#5C4300;box-shadow:inset 0 0 0 2px #F6C94C}
+.il .lb{display:inline-block;white-space:nowrap;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;margin-inline-start:6px;vertical-align:1px}
+.il li.bad .lb,.il li.soon .lb{background:#fff;color:#C62839}.il li.near .lb{background:#F6C94C;color:#111}
 .il li.bad{background:#C62839!important;color:#fff}
 .il .nm{flex:1;direction:ltr;text-align:left;font-weight:500;cursor:pointer;min-width:0}
 .il .nm small{display:block;font-weight:400;font-size:12px;opacity:.8}
 .il .ex{font-size:12px;font-weight:700;padding:3px 9px;border-radius:10px;background:#0000001a;white-space:nowrap}
-.il li.bad .ex{background:#ffffff33}
+.il li.bad .ex,.il li.soon .ex{background:#ffffff33}
 .qty{display:flex;align-items:center;gap:6px;flex:none}
 .qty button{width:34px;height:34px;border-radius:50%;border:0;background:#0000001a;color:inherit;font-size:18px;font-weight:700;cursor:pointer;line-height:1}
 .qty b{min-width:26px;text-align:center;font-size:17px}
@@ -461,11 +464,12 @@ dialog.full[open]{animation:slidein .3s cubic-bezier(.2,.9,.3,1)}@keyframes slid
  <div class="ist">
   <div><b id="iBox">0</b><span>علبة</span></div>
   <div><b id="iItems">0</b><span>صنف</span></div>
-  <div class="red"><b id="iRed">0</b><span>منتهي أو قرّب</span></div>
+  <div class="red"><b id="iRed">0</b><span>Expire</span></div>
+  <div class="yel"><b id="iYel">0</b><span>Near expire</span></div>
  </div>
  <button id="iScan" class="iscan" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9v6M11 9v6M14 9v6M17 9v6" stroke-width="1.8"/></svg>ابدأ المسح المتتالي</button>
  <div class="hint" id="iHint">الكاميرا بتفتح تاني لوحدها بعد كل علبة. دوس رجوع لما تخلص.</div>
- <div class="flt" id="iFlt"><button data-f="all" class="on">الكل</button><button data-f="red">المنتهي والقريب</button></div>
+ <div class="flt" id="iFlt"><button data-f="all" class="on">الكل</button><button data-f="red">Expire</button><button data-f="near">Near expire</button></div>
  <ul class="il" id="iList"></ul>
  <div class="btns"><button id="iXls">تصدير Excel</button><button id="iNew">جرد جديد</button></div>
 </div></dialog>
@@ -809,12 +813,13 @@ function scanInfo(s){const R=[];if(s.exp){const f=fmtExp(s.exp);R.push(['الا�
  if(s.bn)R.push(['التشغيلة',`<span>${esc(s.bn)}</span>`]);if(s.sn)R.push(['التسلسلي',`<span>${esc(s.sn)}</span>`]);
  if(!R.length)R.push(['الكود',`<span>${esc(s.raw||'')}</span>`]);return R.map(([a,b])=>`<b>${a}</b>${b}`).join('')}
 function expDate(e){if(!/^\d{6}$/.test(e||''))return null;let y=2000+ +e.slice(0,2),m=+e.slice(2,4),d=+e.slice(4,6);if(d===0)d=new Date(y,m,0).getDate();return new Date(y,m-1,d)}
-function expCls(e){const d=expDate(e);if(!d)return '';const days=(d-new Date())/864e5;return days<0?'bad':days<=90?'soon':'ok'}
+function expCls(e){const d=expDate(e);if(!d)return '';const days=(d-new Date())/864e5;return days<0?'bad':days<=90?'soon':days<=150?'near':'ok'}
+const expLbl=c=>c==='bad'?'Expired':c==='soon'?'Expire':c==='near'?'Near expire':'';
 function histBadge(){const n=H.filter(x=>['bad','soon'].includes(expCls(x.exp))).length;const b=$('histN');b.hidden=!n;b.textContent=n}
 function renderHist(){const nm=g=>(D.find(r=>r[0]===g)||[,g])[1];
- const row=x=>`<li data-g="${esc(x.g)}"><div class="nm">${esc(nm(x.g))}<small>${esc(x.bn?'Batch '+x.bn:x.g)} · ${new Date(x.t).toLocaleDateString('en-GB')}</small></div>${x.exp?`<span class="ex ${expCls(x.exp)}">${esc(fmtExp(x.exp).t.replace(' (منتهي)',''))}</span>`:''}</li>`;
- const ex=H.filter(x=>['bad','soon'].includes(expCls(x.exp))).sort((a,b)=>expDate(a.exp)-expDate(b.exp));
- $('hexp').innerHTML=ex.length?`<h3>منتهي أو بينتهي خلال 3 شهور (${ex.length})</h3><ul class="hl">${ex.map(row).join('')}</ul>`:'';
+ const row=x=>`<li data-g="${esc(x.g)}"><div class="nm">${esc(nm(x.g))}<small>${esc(x.bn?'Batch '+x.bn:x.g)} · ${new Date(x.t).toLocaleDateString('en-GB')}</small></div>${x.exp?`<span class="ex ${expCls(x.exp)}">${expLbl(expCls(x.exp))?expLbl(expCls(x.exp))+' · ':''}${esc(fmtExp(x.exp).t.replace(' (منتهي)',''))}</span>`:''}</li>`;
+ const ex=H.filter(x=>['bad','soon','near'].includes(expCls(x.exp))).sort((a,b)=>expDate(a.exp)-expDate(b.exp));
+ $('hexp').innerHTML=ex.length?`<h3>Expire و Near expire (${ex.length})</h3><ul class="hl">${ex.map(row).join('')}</ul>`:'';
  $('hlist').innerHTML=H.length?H.map(row).join(''):'<li style="cursor:default">لسه ما مسحتش أي صنف.</li>'}
 const hdlg=$('hdlg');swipe(hdlg);
 $('histB').addEventListener('click',()=>{renderHist();hdlg.showModal()});
@@ -832,14 +837,14 @@ let INV=LS('gtin-inv',[]),iF='all';const saveInv=()=>SV('gtin-inv',INV);const id
 const nmOf=g=>(D.find(r=>r[0]===g)||[,''])[1];
 function invBadge(){const n=INV.filter(x=>['bad','soon'].includes(expCls(x.exp))).length;const b=$('invN');b.hidden=!n;b.textContent=n}
 function renderInv(){const red=INV.filter(x=>['bad','soon'].includes(expCls(x.exp)));
- $('iBox').textContent=INV.reduce((a,x)=>a+x.qty,0);$('iItems').textContent=new Set(INV.map(x=>x.g)).size;$('iRed').textContent=red.length;
+ $('iBox').textContent=INV.reduce((a,x)=>a+x.qty,0);$('iItems').textContent=new Set(INV.map(x=>x.g)).size;$('iRed').textContent=red.length;const yel=INV.filter(x=>expCls(x.exp)==='near');$('iYel').textContent=yel.length;
  for(const b of $('iFlt').querySelectorAll('button'))b.classList.toggle('on',b.dataset.f===iF);
- const rank=x=>{const c=expCls(x.exp);return c==='bad'?0:c==='soon'?1:2};
- const L=(iF==='red'?red:INV).slice().sort((a,b)=>(rank(a)-rank(b))||((expDate(a.exp)||8e15)-(expDate(b.exp)||8e15))||(nmOf(a.g)||a.g).localeCompare(nmOf(b.g)||b.g));
+ const rank=x=>{const c=expCls(x.exp);return c==='bad'?0:c==='soon'?1:c==='near'?2:3};
+ const L=(iF==='red'?red:iF==='near'?yel:INV).slice().sort((a,b)=>(rank(a)-rank(b))||((expDate(a.exp)||8e15)-(expDate(b.exp)||8e15))||(nmOf(a.g)||a.g).localeCompare(nmOf(b.g)||b.g));
  $('iList').innerHTML=L.length?L.map(x=>{const c=expCls(x.exp),i=INV.indexOf(x);const f=x.exp?fmtExp(x.exp):null;
-  return `<li class="${c==='bad'||c==='soon'?c:''}" data-i="${i}"><div class="nm" data-g="${esc(x.g)}">${esc(nmOf(x.g)||'صنف مش في القايمة')}<small>${esc(x.g)}${x.bn?' · Batch '+esc(x.bn):''}</small></div>
-  ${f?`<span class="ex">${c==='bad'?'منتهي ':''}${esc(f.t.replace(' (منتهي)',''))}</span>`:''}<div class="qty"><button data-q="-1">−</button><b>${x.qty}</b><button data-q="1">+</button></div></li>`}).join('')
-  :'<li style="justify-content:center;color:var(--mute)">'+(iF==='red'?'مفيش أصناف منتهية أو قربت تنتهي.':'لسه ما مسحتش أي علبة.')+'</li>';
+  return `<li class="${c==='ok'?'':c}" data-i="${i}"><div class="nm" data-g="${esc(x.g)}">${esc(nmOf(x.g)||'صنف مش في القايمة')}${expLbl(c)?`<span class="lb">${expLbl(c)}</span>`:''}<small>${esc(x.g)}${x.bn?' · Batch '+esc(x.bn):''}</small></div>
+  ${f?`<span class="ex">${esc(f.t.replace(' (منتهي)',''))}</span>`:''}<div class="qty"><button data-q="-1">−</button><b>${x.qty}</b><button data-q="1">+</button></div></li>`}).join('')
+  :'<li style="justify-content:center;color:var(--mute)">'+(iF==='red'?'مفيش أصناف Expire.':iF==='near'?'مفيش أصناف Near expire.':'لسه ما مسحتش أي علبة.')+'</li>';
  invBadge()}
 const canInv=!!(window.Android&&Android.scanInv);
 $('iScan').disabled=!canInv;if(!canInv)$('iHint').textContent='المسح المتتالي بيشتغل جوه التطبيق على الموبايل بس.';
@@ -852,7 +857,7 @@ $('iList').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');
  if(e.target.closest('.nm'))openQR(x.g,{exp:x.exp,bn:x.bn},COLS[2])});
 $('iNew').addEventListener('click',()=>{if(!INV.length)return;const old=INV;INV=[];saveInv();renderInv();toast('بدأت جرد جديد','تراجع',()=>{INV=old;saveInv();renderInv()})});
 $('iXls').addEventListener('click',()=>{if(!INV.length){toast('الجرد فاضي');return}if(!window.XLSX){toast('مكتبة Excel ما اتحمّلتش');return}
- const st=x=>{const c=expCls(x.exp);return c==='bad'?'منتهي':c==='soon'?'بينتهي خلال 3 شهور':x.exp?'سليم':''};
+ const st=x=>{const c=expCls(x.exp);return c==='bad'?'Expired (منتهي)':c==='soon'?'Expire (خلال 3 شهور)':c==='near'?'Near expire (4-5 شهور)':x.exp?'سليم':''};
  const rows=INV.slice().sort((a,b)=>(expDate(a.exp)||8e15)-(expDate(b.exp)||8e15)).map(x=>{const p=parseFloat(price(N[x.g]));const f=x.exp?fmtExp(x.exp).t.replace(' (منتهي)',''):'';
   return [x.g,nmOf(x.g),A[x.g]||'',x.bn||'',f,x.qty,st(x),isNaN(p)?'':p,isNaN(p)?'':+(p*x.qty).toFixed(2)]});
  const ws=XLSX.utils.aoa_to_sheet([['GTIN','الاسم','المادة الفعالة','التشغيلة','الانتهاء','الكمية','الحالة','السعر','القيمة'],...rows]);
@@ -871,7 +876,7 @@ window.onInvScan=function(s){const say=(m,k)=>{try{Android.say(m,k)}catch(e){}};
  x.qty++;if(s.sn)x.sns.push(s.sn);saveInv();
  H=H.filter(y=>!(y.g===g&&(y.bn||'')===bn));H.unshift({g,exp,bn,t:Date.now()});H=H.slice(0,300);SV('gtin-scans',H);histBadge();
  const c=expCls(exp),nm=nmOf(g)||g;
- say(`${nm} · ${x.qty}`+(c==='bad'?' · منتهي!':c==='soon'?' · بينتهي خلال 3 شهور':''),c==='bad'||c==='soon'?'warn':'ok');
+ say(`${nm} · ${x.qty}`+(c==='bad'?' · Expired!':c==='soon'?' · Expire (خلال 3 شهور)':c==='near'?' · Near expire':''),c==='bad'||c==='soon'?'warn':c==='near'?'near':'ok');
  if(idlg.open)renderInv();invBadge()};
 window.onInvDone=function(){pushExpiry();renderInv();if(!idlg.open)idlg.showModal();
  const red=INV.filter(x=>['bad','soon'].includes(expCls(x.exp))).length;toast(`الجرد: ${INV.reduce((a,x)=>a+x.qty,0)} علبة`+(red?` · ${red} منتهي أو قرّب`:''))};
