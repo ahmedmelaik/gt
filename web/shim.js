@@ -45,28 +45,30 @@
   function overlay() {
     let o = $('#wscan');
     if (o) return o;
-    o = document.createElement('div'); o.id = 'wscan';
+    // لازم تبقى <dialog> بتتفتح بـ showModal عشان تظهر فوق صفحة الجرد (اللي هي كمان dialog)
+    o = document.createElement('dialog'); o.id = 'wscan';
     o.innerHTML = '<video id="wvid" playsinline muted autoplay></video><div class="wf"></div><div class="wtop"><button id="wclose">✕ رجوع</button><span id="wmode"></span></div><div id="wlast"></div>';
     document.body.appendChild(o);
     $('#wclose').onclick = () => stop(true);
+    o.addEventListener('cancel', e => { e.preventDefault(); stop(true); });
     return o;
   }
   function stop(user) {
     try { reader && reader.reset(); } catch (e) {}
-    reader = null; const o = $('#wscan'); if (o) o.classList.remove('on');
+    reader = null; const o = $('#wscan'); if (o) { o.classList.remove('on'); try { o.open && o.close(); } catch (e) {} }
     if (cont && user && window.onInvDone) window.onInvDone();
     cont = false;
   }
   async function start(continuous) {
     if (!window.ZXing) { wtoast('مكتبة المسح ما اتحمّلتش', 'dup'); return; }
-    cont = continuous; const o = overlay(); o.classList.add('on');
+    cont = continuous; const o = overlay(); o.classList.add('on'); try { if (!o.open) o.showModal(); } catch (e) { o.setAttribute('open', ''); }
     $('#wmode').textContent = continuous ? 'جرد · مسح متتالي' : 'مسح باركود'; $('#wlast').textContent = 'وجّه الكاميرا على الباركود';
     const hints = new Map();
     hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.DATA_MATRIX, ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.QR_CODE]);
     hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
     reader = new ZXing.BrowserMultiFormatReader(hints, 250);
     try {
-      await reader.decodeFromConstraints({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }, 'wvid', (res) => {
+      await reader.decodeFromConstraints({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } }, 'wvid', (res) => {
         if (!res) return;
         const txt = res.getText(), now = Date.now();
         if (txt === lastTxt && now - lastAt < 2500) return;

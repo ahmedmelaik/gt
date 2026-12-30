@@ -1,11 +1,11 @@
 // GTIN Search — عشان التطبيق يفتح من غير نت بعد أول مرة
-const C = 'gtin-v1';
+const C = 'gtin-v2';
 self.addEventListener('install', e => { self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
+self.addEventListener('activate', e => { e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== C) await caches.delete(k); await self.clients.claim(); })()); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/')) return;
-  const html = u.pathname === '/' || u.pathname.endsWith('.html') || u.pathname.endsWith('.json');
+  const html = !/\.(woff2|png|svg)$/.test(u.pathname); // الخطوط والصور من الكاش، والباقي الأحدث الأول
   e.respondWith((async () => {
     const cache = await caches.open(C);
     if (html) { // الأحدث الأول، ولو مفيش نت من الكاش
