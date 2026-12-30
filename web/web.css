@@ -1,0 +1,15 @@
+#wscan{position:fixed;inset:0;z-index:90;background:#000;display:none}
+#wscan.on{display:block}
+#wvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#wscan .wf{position:absolute;left:50%;top:45%;width:min(70vw,320px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #F6C94C;border-radius:28px;box-shadow:0 0 0 100vmax #0007}
+#wscan .wtop{position:absolute;top:max(14px,env(safe-area-inset-top));left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;color:#fff;font:600 15px R,system-ui}
+#wscan .wtop button{border:0;border-radius:22px;height:44px;padding:0 18px;background:#fff;color:#111;font:700 15px R,system-ui}
+#wlast{position:absolute;left:16px;right:16px;bottom:max(30px,env(safe-area-inset-bottom));border-radius:20px;padding:14px 16px;background:#222;color:#fff;font:700 15px R,system-ui;text-align:center;direction:ltr}
+#wlast.ok{background:#18A57B}#wlast.near{background:#F6C94C;color:#111}#wlast.warn{background:#E0475F}#wlast.dup{background:#555}
+#wtoast{position:fixed;left:16px;right:16px;bottom:170px;margin:auto;width:fit-content;max-width:92vw;z-index:95;background:#111;color:#fff;border-radius:20px;padding:10px 16px;font:500 14px R,system-ui;opacity:0;transform:translateY(20px);transition:.25s;pointer-events:none}
+#wtoast.on{opacity:1;transform:none}#wtoast.warn{background:#E0475F}#wtoast.near{background:#F6C94C;color:#111}
+/* آيفون: المسافة تحت النوتش وفوق شريط الهوم */
+header{padding-top:max(22px,env(safe-area-inset-top))!important}
+#fab{bottom:max(22px,calc(env(safe-area-inset-bottom) + 8px))!important}
+#invB{bottom:max(30px,calc(env(safe-area-inset-bottom) + 14px))!important}
+dialog .sh-in{padding-bottom:max(28px,calc(env(safe-area-inset-bottom) + 16px))}
