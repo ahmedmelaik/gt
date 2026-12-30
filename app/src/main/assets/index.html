@@ -388,6 +388,16 @@ dialog.full[open]{animation:slidein .3s cubic-bezier(.2,.9,.3,1)}@keyframes slid
 .ist .red{background:#E0475F!important;color:#fff}.ist .yel{background:#F6C94C!important;color:#111}.ist .yel span{color:#111b}.ist .red span{color:#ffffffd9}
 .iscan{margin-top:14px;width:100%;height:60px;border-radius:30px;border:0;background:var(--acc);color:var(--accInk);font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
 .iscan svg{width:26px;height:26px}.iscan:disabled{opacity:.5}
+.ext{margin-top:14px;border-radius:22px;padding:12px;background:var(--field)}
+[data-mode=light] .ext{background:#fff;box-shadow:0 6px 18px #7c5cfc12}[data-mode=teal] .ext{background:#ffffff1a}
+.ext label{display:block;font-size:13.5px;font-weight:500;margin-bottom:8px}
+.extr{display:flex;gap:8px}
+#iExt{flex:1;height:52px;border-radius:26px;border:2px dashed var(--mute);background:transparent;padding:0 18px;font-size:16px;outline:0;color:var(--ink)}
+#iExt:focus{border:2px solid var(--acc)}
+#iKb{width:52px;height:52px;border-radius:50%;border:0;background:#0000001f;color:var(--ink);cursor:pointer;display:grid;place-items:center;flex:none}
+#iKb svg{width:24px;height:24px}#iKb.on{background:var(--acc);color:var(--accInk)}
+.ilast{margin-top:10px;border-radius:16px;padding:10px 14px;font-weight:700;font-size:14px;direction:ltr;text-align:left;animation:pop .25s}
+.ilast.ok{background:#18A57B;color:#fff}.ilast.near{background:#F6C94C;color:#111}.ilast.warn{background:#E0475F;color:#fff}.ilast.dup{background:#555;color:#fff}
 #iFlt{margin-top:14px}
 .il{list-style:none;margin:6px 0 0;padding:0}
 .il li{display:flex;align-items:center;gap:10px;padding:12px;border-radius:20px;background:var(--field);margin-bottom:8px}
@@ -469,6 +479,11 @@ dialog.full[open]{animation:slidein .3s cubic-bezier(.2,.9,.3,1)}@keyframes slid
  </div>
  <button id="iScan" class="iscan" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 9v6M11 9v6M14 9v6M17 9v6" stroke-width="1.8"/></svg>ابدأ المسح المتتالي</button>
  <div class="hint" id="iHint">الكاميرا بتفتح تاني لوحدها بعد كل علبة. دوس رجوع لما تخلص.</div>
+ <div class="ext">
+  <label for="iExt">سكانر خارجي (بلوتوث أو USB) أو اكتب الكود</label>
+  <div class="extr"><input id="iExt" dir="ltr" inputmode="none" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="وجّه السكانر وامسح…"><button id="iKb" type="button" aria-label="إظهار الكيبورد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button></div>
+  <div id="iLast" class="ilast" hidden></div>
+ </div>
  <div class="flt" id="iFlt"><button data-f="all" class="on">الكل</button><button data-f="red">Expire</button><button data-f="near">Near expire</button></div>
  <ul class="il" id="iList"></ul>
  <div class="btns"><button id="iXls">تصدير Excel</button><button id="iNew">جرد جديد</button></div>
@@ -848,7 +863,7 @@ function renderInv(){const red=INV.filter(x=>['bad','soon'].includes(expCls(x.ex
  invBadge()}
 const canInv=!!(window.Android&&Android.scanInv);
 $('iScan').disabled=!canInv;if(!canInv)$('iHint').textContent='المسح المتتالي بيشتغل جوه التطبيق على الموبايل بس.';
-$('invB').addEventListener('click',()=>{renderInv();idlg.showModal();idlg.scrollTop=0});
+$('invB').addEventListener('click',()=>{renderInv();idlg.showModal();idlg.scrollTop=0;setTimeout(()=>ext.focus(),300)});
 $('iback').addEventListener('click',()=>idlg.close());
 $('iScan').addEventListener('click',()=>{if(canInv)Android.scanInv()});
 $('iFlt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){iF=b.dataset.f;renderInv()}});
@@ -867,16 +882,44 @@ $('iXls').addEventListener('click',()=>{if(!INV.length){toast('الجرد فاض
  const d=new Date(),p2=n=>String(n).padStart(2,'0');const name=`gtin-inventory-${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}.xlsx`;
  if(window.Android&&Android.saveBinary){Android.saveBinary(name,XLSX.write(wb,{type:'base64',bookType:'xlsx'}));return}
  XLSX.writeFile(wb,name)});
+/* ---- سكانر خارجي: بيكتب الكود زي الكيبورد وبعده Enter ---- */
+function gs1(input){let s=String(input).trim().replace(/<GS>|\[GS\]|\{GS\}/gi,'\x1d');
+ if(/^\][A-Za-z]\d/.test(s))s=s.slice(3);s=s.replace(/^\x1d+/,'');
+ if(/^\d{8,14}$/.test(s))return {'01':s.padStart(14,'0')};
+ const out={};
+ if(s.includes('(')){for(const m of s.matchAll(/\((\d{2,4})\)([^(]*)/g))out[m[1]]=m[2].trim();return out}
+ const FX={'00':18,'01':14,'02':14,'11':6,'13':6,'15':6,'16':6,'17':6},VR=['10','21','240','241','30','37','710','711','712','713','714'];
+ let i=0;while(i<s.length){if(s[i]==='\x1d'){i++;continue}const a2=s.substr(i,2),a3=s.substr(i,3);
+  if(FX[a2]){out[a2]=s.substr(i+2,FX[a2]);i+=2+FX[a2]}
+  else if(VR.includes(a3)||VR.includes(a2)){const ai=VR.includes(a3)?a3:a2;let e=s.indexOf('\x1d',i+ai.length);
+   if(e<0){/* السكانر شال الفاصل: لو بعد التشغيلة فيه 21 أو 17 نفصل عندهم */const rest=s.slice(i+ai.length);let cut=-1;
+    if(ai==='10'){const m=rest.match(/^(.{1,20}?)(21[A-Za-z0-9]{6,20}|17\d{6})$/);if(m)cut=m[1].length}
+    e=cut>=0?i+ai.length+cut:s.length}
+   out[ai]=s.slice(i+ai.length,e);i=e}
+  else break}
+ return out}
+const ext=$('iExt');let kbOn=false;
+$('iKb').addEventListener('click',()=>{kbOn=!kbOn;ext.setAttribute('inputmode',kbOn?'text':'none');$('iKb').classList.toggle('on',kbOn);ext.blur();setTimeout(()=>ext.focus(),50)});
+function extScan(raw){raw=String(raw||'').trim();if(!raw)return;const r=gs1(raw);
+ window.onInvScan({raw,gtin:r['01']||'',exp:r['17']||'',bn:r['10']||'',sn:r['21']||''});setTimeout(()=>ext.focus(),30)}
+ext.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();const v=ext.value;ext.value='';extScan(v)}
+ else if(e.key==='GroupSeparator'||(e.ctrlKey&&e.key===']')){e.preventDefault();ext.value+='\x1d'}});
+/* لو الكتابة جت والخانة مش متحددة، نحوّلها ليها */
+document.addEventListener('keydown',e=>{if(!idlg.open||document.activeElement===ext||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key.length===1&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'')){ext.focus()}});
+idlg.addEventListener('close',()=>ext.blur());
 window.onInvScan=function(s){const say=(m,k)=>{try{Android.say(m,k)}catch(e){}};
- if(!s||!s.gtin){say('الكود ده مش باركود دوا','dup');return}
+ const last=(m,k)=>{const el=$('iLast');el.hidden=false;el.className='ilast '+k;el.textContent=m};
+ if(!s||!s.gtin){say('الكود ده مش باركود دوا','dup');last('الكود ده مش باركود دوا: '+((s&&s.raw)||''),'dup');return}
  const g=String(s.gtin).padStart(14,'0'),bn=s.bn||'',exp=s.exp||'';
  let x=INV.find(y=>y.g===g&&y.bn===bn&&y.exp===exp);
- if(x&&s.sn&&x.sns&&x.sns.includes(s.sn)){say('العلبة دي اتمسحت قبل كده','dup');return}
+ if(x&&s.sn&&x.sns&&x.sns.includes(s.sn)){say('العلبة دي اتمسحت قبل كده','dup');last('العلبة دي اتمسحت قبل كده','dup');return}
  if(!x){x={g,bn,exp,qty:0,sns:[],t:Date.now()};INV.push(x)}
  x.qty++;if(s.sn)x.sns.push(s.sn);saveInv();
  H=H.filter(y=>!(y.g===g&&(y.bn||'')===bn));H.unshift({g,exp,bn,t:Date.now()});H=H.slice(0,300);SV('gtin-scans',H);histBadge();
  const c=expCls(exp),nm=nmOf(g)||g;
  say(`${nm} · ${x.qty}`+(c==='bad'?' · Expired!':c==='soon'?' · Expire (خلال 3 شهور)':c==='near'?' · Near expire':''),c==='bad'||c==='soon'?'warn':c==='near'?'near':'ok');
+ last(`${nm} · ${x.qty}`+(c==='bad'?' · Expired':c==='soon'?' · Expire':c==='near'?' · Near expire':'')+(exp?' · '+fmtExp(exp).t.replace(' (منتهي)',''):''),c==='bad'||c==='soon'?'warn':c==='near'?'near':'ok');
  if((c==='bad'||c==='soon')&&x.qty===1){try{Android.notifyExpire(c==='bad'?'Expired · صنف منتهي':'Expire · بينتهي خلال 3 شهور',`${nm} — ${fmtExp(exp).t.replace(' (منتهي)','')}${bn?' · Batch '+bn:''}`)}catch(e){}}
  if(idlg.open)renderInv();invBadge()};
 window.onInvDone=function(){pushExpiry();renderInv();if(!idlg.open)idlg.showModal();
